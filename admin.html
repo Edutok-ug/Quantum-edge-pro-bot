@@ -10,9 +10,9 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-/* [ALL EXISTING CSS PRESERVED + NEW ID CARD CSS BELOW] */
 :root{--bg1:#0f0c29;--bg2:#302b63;--bg3:#24243e;--primary:#302b63;--accent:#fcdc04;--success:#1a8a4a;--success-dark:#2d6a4f;--danger:#c1121f;--danger-dark:#780000;--warning:#e85d04;--warning-dark:#dc2f02;--info:#004085;--info-light:#0069d9;--surface:#fff;--surface-2:#f8f9fa;--surface-3:#f0f4ff;--text:#1a1a2e;--text-2:#555;--text-3:#888;--border:#e0e0e0;--shadow-sm:0 2px 10px rgba(0,0,0,.06);--shadow-md:0 4px 15px rgba(0,0,0,.08);--shadow-lg:0 10px 30px rgba(0,0,0,.15);--radius-sm:8px;--radius-md:12px;--radius-lg:16px}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));min-height:100vh;padding:10px;color:var(--text)}
@@ -308,7 +308,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .rpt-opts label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .rpt-opts .rpt-only-comp.disabled{opacity:.45}
 #rptTplPreview .rpt-toolbar{display:none}
-/* === NEW: ID CARD STYLES === */
 .idcard-wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:16px 0}
 .idcard{width:340px;height:214px;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 6px 24px rgba(0,0,0,.25);background:linear-gradient(135deg,#fff 0%,#f0f4ff 100%);border:2px solid #302b63;font-size:12px;color:#1a1a2e;display:flex;flex-direction:column}
 .idcard.staff{border-color:#2d6a4f;background:linear-gradient(135deg,#fff 0%,#eafaf1 100%)}
@@ -333,9 +332,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .idcard-footer{background:#f0f4ff;padding:3px 12px;font-size:9px;text-align:center;color:#666;border-top:1px solid #e0e0e0}
 .idcard.staff .idcard-footer{background:#eafaf1}
 .idcard-badge{position:absolute;top:8px;right:8px;background:#fcdc04;color:#302b63;font-weight:800;font-size:8px;padding:2px 6px;border-radius:8px;letter-spacing:.5px}
-.idcard-actions{text-align:center;margin-top:8px}
 @media print{#idcardsContainer .idcard{page-break-inside:avoid;box-shadow:none!important}}
-/* === Attendance analysis === */
 .att-summary-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .att-summary-row .att-pill{background:var(--surface-3);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2)}
 .att-summary-row .att-pill strong{color:var(--primary);font-size:16px}
@@ -349,13 +346,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <body>
 
 <div id="toastContainer"></div>
-<div class="modal-overlay" id="modalOverlay"><div class="modal-box"><span class="modal-icon" id="modalIcon">✅</span><h3 id="modalTitle">Success</h3><p id="modalMessage">Operation completed.</p><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div></div></div>
 
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <span class="modal-icon" id="modalIcon">✅</span>
+    <h3 id="modalTitle">Success</h3>
+    <p id="modalMessage">Operation completed.</p>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>
+  </div>
+</div>
+
+<!-- ============================= NAVBAR ============================= -->
 <nav class="navbar">
   <a href="admin.html" class="navbar-brand"><span style="font-size:26px">📚</span><span class="brand-text">EduTrack Pro</span></a>
   <button class="navbar-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
   <div class="navbar-menu" id="navbarMenu">
     <button class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</button>
+
     <div class="nav-item nav-dropdown">
       <button class="nav-link" onclick="toggleDropdown(this)"><i class="fas fa-school"></i> Management <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
       <div class="nav-dropdown-content">
@@ -367,6 +374,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="nav-link" data-tab="facereg" onclick="switchTab('facereg')"><i class="fas fa-user-tag"></i> Face Register</button>
       </div>
     </div>
+
     <div class="nav-item nav-dropdown">
       <button class="nav-link" onclick="toggleDropdown(this)"><i class="fas fa-coins"></i> Finance <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
       <div class="nav-dropdown-content">
@@ -374,6 +382,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="nav-link" data-tab="expenses" onclick="switchTab('expenses')"><i class="fas fa-receipt"></i> Expenses</button>
       </div>
     </div>
+
     <div class="nav-item nav-dropdown">
       <button class="nav-link" onclick="toggleDropdown(this)"><i class="fas fa-file-alt"></i> Reports <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
       <div class="nav-dropdown-content">
@@ -382,6 +391,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="nav-link" data-tab="documents" onclick="switchTab('documents')"><i class="fas fa-file-word"></i> Documents</button>
       </div>
     </div>
+
     <div class="nav-item nav-dropdown">
       <button class="nav-link" onclick="toggleDropdown(this)"><i class="fas fa-calendar-alt"></i> School <i class="fas fa-chevron-down" style="font-size:10px"></i></button>
       <div class="nav-dropdown-content">
@@ -390,15 +400,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="nav-link" data-tab="notices" onclick="switchTab('notices')"><i class="fas fa-bullhorn"></i> Notice Board</button>
       </div>
     </div>
+
     <button class="nav-link" data-tab="promote" onclick="switchTab('promote')"><i class="fas fa-arrow-up"></i> Promote Students</button>
     <button class="nav-link" data-tab="idcards" onclick="switchTab('idcards')"><i class="fas fa-id-card"></i> ID Cards</button>
     <button class="nav-link" data-tab="chat" onclick="switchTab('chat')"><i class="fas fa-comment-dots"></i> Chat</button>
     <button class="nav-link" data-tab="settings" onclick="switchTab('settings')"><i class="fas fa-cog"></i> Settings</button>
-    <div class="nav-user"><div class="user-avatar" id="navUserAvatar">A</div><div class="user-info"><div class="user-name" id="navUserName">Admin</div><div class="user-role">👨‍💼 Admin</div></div></div>
+
+    <div class="nav-user">
+      <div class="user-avatar" id="navUserAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="navUserName">Admin</div>
+        <div class="user-role">👨‍💼 Admin</div>
+      </div>
+    </div>
     <button class="btn btn-secondary btn-sm" onclick="appLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
   </div>
 </nav>
 
+<!-- ============================= BOTTOM NAV ============================= -->
 <div class="bottom-nav" id="bottomNav">
   <button class="bn-item active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fas fa-chart-pie"></i><span>Home</span></button>
   <button class="bn-item" data-tab="register" onclick="switchTab('register')"><i class="fas fa-user-plus"></i><span>Register</span></button>
@@ -408,490 +427,904 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 
 <div class="container">
-<div id="statusMessage" class="status-message"></div>
+  <div id="statusMessage" class="status-message"></div>
 
-<!-- DASHBOARD -->
-<div id="tabDashboard" class="form-section active">
-  <h2 class="section-title"><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Dashboard</h2>
-  <div style="display:flex;align-items:center;gap:16px;background:var(--surface-3);padding:14px;border-radius:var(--radius-md);margin-bottom:16px;border:1px solid var(--primary);flex-wrap:wrap">
-    <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--primary);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <img id="dashboardBadge" src="" style="width:100%;height:100%;object-fit:contain;display:none" />
-      <span id="dashboardBadgePlaceholder" style="font-size:30px">🏫</span>
-    </div>
-    <div style="flex:1;min-width:0">
-      <div style="font-size:18px;font-weight:700;color:var(--primary)" id="dashboardSchoolName">Loading…</div>
-      <div style="font-style:italic;color:var(--text-2);font-size:13px" id="dashboardMotto">Loading…</div>
-      <div style="font-size:12px;color:var(--text-3);margin-top:3px" id="dashboardClassDisplay">Term: — | Year: —</div>
-      <div style="font-size:12px;color:var(--text-2);margin-top:2px" id="dashboardStudentCount">👨‍🎓 Total Students: 0</div>
-    </div>
-  </div>
-  <h4 style="margin:14px 0 8px;color:var(--primary);font-size:14px">📈 Core Statistics</h4>
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-icon">👨‍🎓</div><div class="stat-number" id="statTotalStudents">0</div><div class="stat-label">Total Students</div></div>
-    <div class="stat-card success"><div class="stat-icon">✅</div><div class="stat-number" id="statPresentToday">0</div><div class="stat-label">Present Today</div></div>
-    <div class="stat-card danger"><div class="stat-icon">❌</div><div class="stat-number" id="statAbsentToday">0</div><div class="stat-label">Absent Today</div></div>
-    <div class="stat-card warning"><div class="stat-icon">⏰</div><div class="stat-number" id="statLateToday">0</div><div class="stat-label">Late Today</div></div>
-    <div class="stat-card info"><div class="stat-icon">🏖️</div><div class="stat-number" id="statLeaveToday">0</div><div class="stat-label">On Leave</div></div>
-    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-number" id="statFeesCollected">0</div><div class="stat-label">Fees Today</div></div>
-    <div class="stat-card warning"><div class="stat-icon">💳</div><div class="stat-number" id="statExpensesToday">0</div><div class="stat-label">Expenses Today</div></div>
-    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-number" id="statExpectedFees">0</div><div class="stat-label">Expected Fees</div></div>
-  </div>
-  <div class="form-row-2">
-    <div class="chart-container"><h4>📊 Fees Collected per Class</h4><canvas id="feesChart"></canvas></div>
-    <div class="chart-container"><h4>📊 Attendance Overview</h4><canvas id="attendanceChart"></canvas></div>
-  </div>
-  <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📚 Classes & Student Counts</h4>
-  <div class="class-cards" id="classCardsContainer"><div style="text-align:center;padding:20px;color:var(--text-3)">Loading class data…</div></div>
-  <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📢 Latest Notices</h4>
-  <div id="dashboardNotices" style="max-height:300px;overflow-y:auto"></div>
-</div>
-
-<!-- REGISTER -->
-<div id="tabRegister" class="form-section">
-  <h2 class="section-title"><i class="fas fa-user-plus" style="color:var(--primary)"></i> Student Registration</h2>
-  <form id="registerForm" onsubmit="registerStudent(event)">
-    <div class="form-group"><label>Class *</label><select id="regClassSelect" onchange="updateRegisterClassInfo()"><option value="">Select a Class</option></select></div>
-    <div class="info-box"><div class="info-title">📌 Class Details</div><div class="info-text" id="regClassInfo">Select a class</div></div>
-    <div class="form-group">
-      <label>Student ID *</label>
-      <input type="text" id="regStudentId" placeholder="Auto-generated" disabled />
-      <div style="background:var(--surface-3);padding:10px 14px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--primary)">
-        <span>🔑 <strong id="regIdDisplay">SMB/001/2026</strong></span>
-        <span style="background:var(--primary);color:#fff;padding:2px 12px;border-radius:20px;font-size:11px">Auto</span>
+  <!-- ============================= DASHBOARD ============================= -->
+  <div id="tabDashboard" class="form-section active">
+    <h2 class="section-title"><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Dashboard</h2>
+    <div style="display:flex;align-items:center;gap:16px;background:var(--surface-3);padding:14px;border-radius:var(--radius-md);margin-bottom:16px;border:1px solid var(--primary);flex-wrap:wrap">
+      <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--primary);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <img id="dashboardBadge" src="" style="width:100%;height:100%;object-fit:contain;display:none" />
+        <span id="dashboardBadgePlaceholder" style="font-size:30px">🏫</span>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:18px;font-weight:700;color:var(--primary)" id="dashboardSchoolName">Loading…</div>
+        <div style="font-style:italic;color:var(--text-2);font-size:13px" id="dashboardMotto">Loading…</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:3px" id="dashboardClassDisplay">Term: — | Year: —</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px" id="dashboardStudentCount">👨‍🎓 Total Students: 0</div>
       </div>
     </div>
-    <div class="form-group"><label>Student Full Name *</label><input type="text" id="regStudentName" /></div>
-    <div class="form-row-3">
-      <div class="form-group"><label>Sex *</label><select id="regSex"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
-      <div class="form-group"><label>Stream</label><input type="text" id="regStream" placeholder="e.g., Blue, A, East" /></div>
-      <div class="form-group"><label>Day / Boarding *</label><select id="regResidence"><option value="">Select</option><option value="Day">Day</option><option value="Boarding">Boarding</option></select></div>
+
+    <h4 style="margin:14px 0 8px;color:var(--primary);font-size:14px">📈 Core Statistics</h4>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">👨‍🎓</div><div class="stat-number" id="statTotalStudents">0</div><div class="stat-label">Total Students</div></div>
+      <div class="stat-card success"><div class="stat-icon">✅</div><div class="stat-number" id="statPresentToday">0</div><div class="stat-label">Present Today</div></div>
+      <div class="stat-card danger"><div class="stat-icon">❌</div><div class="stat-number" id="statAbsentToday">0</div><div class="stat-label">Absent Today</div></div>
+      <div class="stat-card warning"><div class="stat-icon">⏰</div><div class="stat-number" id="statLateToday">0</div><div class="stat-label">Late Today</div></div>
+      <div class="stat-card info"><div class="stat-icon">🏖️</div><div class="stat-number" id="statLeaveToday">0</div><div class="stat-label">On Leave</div></div>
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-number" id="statFeesCollected">0</div><div class="stat-label">Fees Today</div></div>
+      <div class="stat-card warning"><div class="stat-icon">💳</div><div class="stat-number" id="statExpensesToday">0</div><div class="stat-label">Expenses Today</div></div>
+      <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-number" id="statExpectedFees">0</div><div class="stat-label">Expected Fees</div></div>
     </div>
-    <div class="form-group"><label>Student Passport Photo</label><input type="file" id="regStudentPhoto" accept="image/*" /></div>
-    <div class="form-group"><label>Parent/Guardian Name *</label><input type="text" id="regParentName" /></div>
-    <div class="form-group"><label>Parent/Guardian Phone *</label><input type="tel" id="regParentPhone" /></div>
-    <div class="form-group"><label>Parent/Guardian Email</label><input type="email" id="regParentEmail" /></div>
+
     <div class="form-row-2">
-      <div class="form-group"><label>Term</label><select id="regTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select></div>
-      <div class="form-group"><label>Year</label><select id="regYear"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option></select></div>
+      <div class="chart-container"><h4>📊 Fees Collected per Class</h4><canvas id="feesChart"></canvas></div>
+      <div class="chart-container"><h4>📊 Attendance Overview</h4><canvas id="attendanceChart"></canvas></div>
     </div>
-    <div class="btn-group">
-      <button type="button" class="btn btn-secondary" onclick="resetRegisterForm()">🔄 Reset</button>
-      <button type="submit" class="btn btn-primary" id="regSubmitBtn">📤 Register</button>
-    </div>
-  </form>
-  <div id="regSuccess" style="display:none">
-    <div style="background:#d4edda;padding:30px;border-radius:var(--radius-md);text-align:center;border:1px solid #c3e6cb">
-      <div style="font-size:48px">✅</div>
-      <h2 style="color:#155724">Student Registered!</h2>
-      <div style="font-size:24px;font-weight:700;color:var(--primary);padding:10px;background:#fff;border-radius:8px;display:inline-block;margin:10px 0" id="regSuccessId">SMB/001/2026</div>
-      <button class="btn btn-primary" onclick="resetRegisterForm()">➕ Add Another</button>
-    </div>
-  </div>
-  <div style="margin-top:24px;border-top:2px solid var(--border);padding-top:18px">
-    <h3 style="color:var(--primary);font-size:16px;margin-bottom:10px"><i class="fas fa-users-cog"></i> Manage Registered Learners</h3>
-    <div class="form-row-2">
-      <div class="form-group"><label>Class</label><select id="mlClassSelect" onchange="loadManageLearners()"><option value="">Select a Class</option></select></div>
-      <div class="form-group"><label>Search</label><input type="text" id="mlSearch" placeholder="🔍 ID or name…" oninput="renderManageLearners()" /></div>
-    </div>
-    <div class="table-wrap"><table class="score-sheet-table"><thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Sex</th><th>Stream</th><th>Actions</th></tr></thead>
-      <tbody id="mlTableBody"><tr><td colspan="6" style="text-align:center;color:#999;padding:20px">Select a class to view learners.</td></tr></tbody></table></div>
-  </div>
-</div>
-<div class="learner-modal" id="learnerEditModal"><div class="lm-box">
-  <h3 style="color:var(--primary);margin-bottom:12px">✏️ Edit Learner</h3>
-  <input type="hidden" id="mlEditOrigId" />
-  <div class="form-group"><label>Student ID</label><input type="text" id="mlEditId" readonly style="background:#f2f2f2" /></div>
-  <div class="form-group"><label>Passport Photo</label>
-    <div style="display:flex;gap:12px;align-items:center">
-      <div id="mlEditPhotoBox" style="width:70px;height:84px;flex-shrink:0;border-radius:8px;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:26px;color:#bbb;overflow:hidden;background:#fafafa">👤</div>
-      <div style="flex:1;min-width:0"><input type="file" id="mlEditPhoto" accept="image/*" onchange="previewLearnerEditPhoto(this)" />
-        <div style="font-size:11px;color:#777;margin-top:4px">Choose a new photo to replace the current one. Leave empty to keep it.</div></div>
-    </div>
-  </div>
-  <div class="form-group"><label>Full Name</label><input type="text" id="mlEditName" /></div>
-  <div class="form-row-2">
-    <div class="form-group"><label>Sex</label><select id="mlEditSex"><option value="">—</option><option>Male</option><option>Female</option></select></div>
-    <div class="form-group"><label>Stream</label><input type="text" id="mlEditStream" /></div>
-    <div class="form-group"><label>Residence</label><input type="text" id="mlEditResidence" /></div>
-    <div class="form-group"><label>Parent Name</label><input type="text" id="mlEditParent" /></div>
-    <div class="form-group"><label>Parent Phone</label><input type="text" id="mlEditPhone" /></div>
-    <div class="form-group"><label>Parent Email</label><input type="email" id="mlEditEmail" /></div>
-  </div>
-  <div class="btn-group"><button class="btn btn-secondary" type="button" onclick="closeLearnerEdit()">Cancel</button><button class="btn btn-primary" type="button" id="mlSaveBtn" onclick="saveLearnerEdit()">💾 Save Changes</button></div>
-</div></div>
 
-<!-- SCORES (unchanged) -->
-<div id="tabScores" class="form-section">
-  <h2 class="section-title"><i class="fas fa-edit" style="color:var(--primary)"></i> Post Subject Scores</h2>
-  <div class="info-box"><div class="info-title">📌 Score Entry Rules</div><div class="info-text">O-Level: tick which assessments you're entering (AOI 1–4 and/or EOT). Each AOI is stored in its own column (AOI 1, AOI 2, AOI 3, AOI 4). The report card shows all posted AOIs packed inside one AOI cell. A-Level: Paper 1 / Paper 2 / 100.</div></div>
-  <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
-    <button type="button" id="levelOLevel" onclick="setScoreLevel('olevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📘 O-Level</button>
-    <button type="button" id="levelALevel" onclick="setScoreLevel('alevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📗 A-Level</button>
-  </div>
-  <details id="rmMarksBox" style="margin:14px 0;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff" ontoggle="if(this.open)rmInit()">
-    <summary style="cursor:pointer;font-weight:700;color:var(--primary);font-size:15px">🗑️ Remove learner marks</summary>
-    <div style="margin-top:12px">
-      <div class="info-box"><div class="info-text">Pick a class, then (optionally) a subject and a learner. Leave Learner as "All learners" to clear the whole class; leave Subject as "All subjects" to clear every subject. This cannot be undone.</div></div>
-      <div class="form-row-2">
-        <div class="form-group"><label>Class</label><select id="rmClass" onchange="rmLoadClass()"><option value="">Select a Class</option></select></div>
-        <div class="form-group"><label>Subject</label><select id="rmSubject" onchange="rmRenderList()"><option value="">All subjects</option></select></div>
-      </div>
-      <div class="form-group"><label>Learner</label><select id="rmStudent" onchange="rmRenderList()"><option value="">All learners</option></select></div>
-      <div id="rmPreview" style="font-size:13px;margin:8px 0;color:var(--text-2)"></div>
-      <button type="button" class="btn btn-danger btn-sm" id="rmBtn" onclick="removeMarksUI()">🗑 Remove marks</button>
-    </div>
-  </details>
-  <form id="scoresForm" onsubmit="postScores(event)">
-    <div class="form-group"><label>Select Class *</label><select id="scoreClassSelect" onchange="updateScoreClassInfo(); updateScoreEntryMode()"><option value="">Select a Class</option></select></div>
-    <div class="info-box"><div class="info-title">📌 Class</div><div class="info-text" id="scoreClassInfo">Select a class</div><div id="levelDisplay" style="font-size:11px;color:var(--text-3);margin-top:3px"></div></div>
+    <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📚 Classes & Student Counts</h4>
+    <div class="class-cards" id="classCardsContainer"><div style="text-align:center;padding:20px;color:var(--text-3)">Loading class data…</div></div>
 
-    <div id="olevelScoreEntry">
-      <div class="form-row-2">
-        <div class="form-group"><label>Subject *</label>
-          <select id="scoreSubjectOLevel"><option value="">Select Subject</option>
-            <option>English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option>
-            <option>Biology</option><option>Geography</option><option>History</option><option>CRE</option>
-            <option>IRE</option><option>Computer Studies</option><option>ICT</option><option>Luganda</option>
-            <option>Kiswahili</option><option>Agriculture</option><option>Entrepreneurship</option>
-            <option>Food and Nutrition</option><option>Runyankole Rukiga</option><option>Art and Design</option>
-                      <option>Literature in English</option><option>Physical Education</option><option>Performing Arts</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Teacher Initials *</label><input type="text" id="teacherInitialsOLevel" maxlength="5" style="text-transform:uppercase" /></div>
-      </div>
+    <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📢 Latest Notices</h4>
+    <div id="dashboardNotices" style="max-height:300px;overflow-y:auto"></div>
+  </div>
+
+  <!-- ============================= REGISTER ============================= -->
+  <div id="tabRegister" class="form-section">
+    <h2 class="section-title"><i class="fas fa-user-plus" style="color:var(--primary)"></i> Student Registration</h2>
+    <form id="registerForm" onsubmit="registerStudent(event)">
+      <div class="form-group"><label>Class *</label><select id="regClassSelect" onchange="updateRegisterClassInfo()"><option value="">Select a Class</option></select></div>
+      <div class="info-box"><div class="info-title">📌 Class Details</div><div class="info-text" id="regClassInfo">Select a class</div></div>
+
       <div class="form-group">
-        <label>Which assessments are you entering? <span style="color:var(--danger)">*</span></label>
-        <div class="aoi-tick-grid">
-          <label><input type="checkbox" id="admChkAOI1" onchange="updateOLevelExamDisplay()" /> AOI 1</label>
-          <label><input type="checkbox" id="admChkAOI2" onchange="updateOLevelExamDisplay()" /> AOI 2</label>
-          <label><input type="checkbox" id="admChkAOI3" onchange="updateOLevelExamDisplay()" /> AOI 3</label>
-          <label><input type="checkbox" id="admChkAOI4" onchange="updateOLevelExamDisplay()" /> AOI 4</label>
-          <label><input type="checkbox" id="admChkEOT" onchange="updateOLevelExamDisplay()" /> EOT</label>
+        <label>Student ID *</label>
+        <input type="text" id="regStudentId" placeholder="Auto-generated" disabled />
+        <div style="background:var(--surface-3);padding:10px 14px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--primary)">
+          <span>🔑 <strong id="regIdDisplay">SMB/001/2026</strong></span>
+          <span style="background:var(--primary);color:#fff;padding:2px 12px;border-radius:20px;font-size:11px">Auto</span>
         </div>
       </div>
+
+      <div class="form-group"><label>Student Full Name *</label><input type="text" id="regStudentName" /></div>
       <div class="form-row-3">
-        <div class="form-group admMaxBox" id="aoi1MaxContainer" style="display:none"><label>AOI 1 Max</label><input type="number" id="aoi1Max" value="20" min="1" onchange="renderScoreTable()" /></div>
-        <div class="form-group admMaxBox" id="aoi2MaxContainer" style="display:none"><label>AOI 2 Max</label><input type="number" id="aoi2Max" value="20" min="1" onchange="renderScoreTable()" /></div>
-        <div class="form-group admMaxBox" id="aoi3MaxContainer" style="display:none"><label>AOI 3 Max</label><input type="number" id="aoi3Max" value="20" min="1" onchange="renderScoreTable()" /></div>
+        <div class="form-group"><label>Sex *</label><select id="regSex"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+        <div class="form-group"><label>Stream</label><input type="text" id="regStream" placeholder="e.g., Blue, A, East" /></div>
+        <div class="form-group"><label>Day / Boarding *</label><select id="regResidence"><option value="">Select</option><option value="Day">Day</option><option value="Boarding">Boarding</option></select></div>
       </div>
-      <div class="form-row-3">
-        <div class="form-group admMaxBox" id="aoi4MaxContainer" style="display:none"><label>AOI 4 Max</label><input type="number" id="aoi4Max" value="20" min="1" onchange="renderScoreTable()" /></div>
-        <div class="form-group admMaxBox" id="eotMaxContainer" style="display:none"><label>EOT Max</label><input type="number" id="eotMax" value="80" min="1" onchange="renderScoreTable()" /></div>
-        <div class="form-group"></div>
+
+      <div class="form-group"><label>Student Passport Photo</label><input type="file" id="regStudentPhoto" accept="image/*" /></div>
+
+      <div class="form-group"><label>Parent/Guardian Name *</label><input type="text" id="regParentName" /></div>
+      <div class="form-group"><label>Parent/Guardian Phone *</label><input type="tel" id="regParentPhone" /></div>
+      <div class="form-group"><label>Parent/Guardian Email</label><input type="email" id="regParentEmail" /></div>
+
+      <div class="form-row-2">
+        <div class="form-group"><label>Term</label><select id="regTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select></div>
+        <div class="form-group"><label>Year</label><select id="regYear"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option></select></div>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-secondary" onclick="resetRegisterForm()">🔄 Reset</button>
+        <button type="submit" class="btn btn-primary" id="regSubmitBtn">📤 Register</button>
+      </div>
+    </form>
+
+    <div id="regSuccess" style="display:none">
+      <div style="background:#d4edda;padding:30px;border-radius:var(--radius-md);text-align:center;border:1px solid #c3e6cb">
+        <div style="font-size:48px">✅</div>
+        <h2 style="color:#155724">Student Registered!</h2>
+        <div style="font-size:24px;font-weight:700;color:var(--primary);padding:10px;background:#fff;border-radius:8px;display:inline-block;margin:10px 0" id="regSuccessId">SMB/001/2026</div>
+        <button class="btn btn-primary" onclick="resetRegisterForm()">➕ Add Another</button>
       </div>
     </div>
 
-    <div id="alevelScoreEntry" style="display:none">
-      <div class="form-row-3">
-        <div class="form-group"><label>Subject *</label>
-          <select id="scoreSubjectALevel" onchange="updateALevelWeight()"><option value="">Select Subject</option>
-            <option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option>
-            <option>English</option><option>Geography</option><option>History</option><option>Divinity</option>
-            <option>IRE</option><option>Computer Studies</option><option>ICT</option><option>Luganda</option>
-            <option>Kiswahili</option><option>Agriculture</option><option>Entrepreneurship</option>
-            <option>General Paper</option><option>Subsidiary Mathematics</option>
-            <option>Food and Nutrition</option><option>Runyankole Rukiga</option><option>Art and Design</option>
-                      <option>Economics</option><option>Literature in English</option><option>French</option><option>German</option><option>Latin</option><option>Lusoga</option><option>Arabic</option><option>Music</option><option>Clothing and Textiles</option><option>Technical Drawing (Mechanical)</option><option>Technical Drawing (Building)</option><option>Woodwork</option><option>Engineering Metalwork</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Teacher Initials *</label><input type="text" id="teacherInitialsALevel" maxlength="5" style="text-transform:uppercase" /></div>
-        <div class="form-group"><label>Paper Selection</label>
-          <select id="paperSelectionALevel" onchange="updateALevelPaperDisplay()">
-            <option value="both" selected>Both Papers</option>
-            <option value="paper1">Paper 1 Only</option>
-            <option value="paper2">Paper 2 Only</option>
-          </select>
-        </div>
+    <div style="margin-top:24px;border-top:2px solid var(--border);padding-top:18px">
+      <h3 style="color:var(--primary);font-size:16px;margin-bottom:10px"><i class="fas fa-users-cog"></i> Manage Registered Learners</h3>
+      <div class="form-row-2">
+        <div class="form-group"><label>Class</label><select id="mlClassSelect" onchange="loadManageLearners()"><option value="">Select a Class</option></select></div>
+        <div class="form-group"><label>Search</label><input type="text" id="mlSearch" placeholder="🔍 ID or name…" oninput="renderManageLearners()" /></div>
       </div>
-      <div class="form-row-3">
-        <div class="form-group"><label>Subject Weight</label>
-          <select id="aLevelWeight"><option value="3">Weight 3</option><option value="1">Weight 1</option></select>
-        </div>
-        <div class="form-group" id="paper1MaxContainer"><label>Paper 1 Max: <input type="number" id="paper1Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="renderScoreTable()" /></label></div>
-        <div class="form-group" id="paper2MaxContainer"><label>Paper 2 Max: <input type="number" id="paper2Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="renderScoreTable()" /></label></div>
+      <div class="table-wrap">
+        <table class="score-sheet-table">
+          <thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Sex</th><th>Stream</th><th>Actions</th></tr></thead>
+          <tbody id="mlTableBody"><tr><td colspan="6" style="text-align:center;color:#999;padding:20px">Select a class to view learners.</td></tr></tbody>
+        </table>
       </div>
     </div>
-    <div class="form-group"><input type="text" id="scoreSearchInput" placeholder="🔍 Search by ID or Name…" onkeyup="filterScoreRows()" /></div>
-    <div class="table-wrap"><table class="score-table">
-      <thead><tr id="scoreTableHead"><th>ID</th><th>Name</th><th>Average %</th></tr></thead>
-      <tbody id="scoreTableBody"><tr><td colspan="3" style="text-align:center;color:#999;padding:30px">⏳ Select a class + tick assessments.</td></tr></tbody>
-    </table></div>
-    <div class="btn-group" style="margin-top:15px">
-      <button type="button" class="btn btn-secondary" onclick="resetScoresForm()">🔄 Reset</button>
-      <button type="submit" class="btn btn-primary" id="scoreSubmitBtn">📤 Post Scores</button>
-    </div>
-  </form>
-  <div id="scoreSuccess" style="display:none">
-    <div style="background:#d4edda;padding:30px;border-radius:var(--radius-md);text-align:center;border:1px solid #c3e6cb">
-      <div style="font-size:48px">✅</div>
-      <h2 style="color:#155724">Scores Posted!</h2>
-      <p id="scoreSuccessMsg"></p>
-      <button class="btn btn-primary" onclick="resetScoresForm()">📊 Post More</button>
-    </div>
   </div>
-</div>
 
-<!-- MANAGE SCORES -->
-<div id="tabManageScores" class="form-section">
-  <h2 class="section-title"><i class="fas fa-tasks" style="color:var(--primary)"></i> Manage Scores — Missing Marks</h2>
-  <div class="info-box"><div class="info-title">📌 How it works</div><div class="info-text">Choose a class to see which learners are missing marks. An assessment (AOI 1–4 or EOT; Paper 1 / Paper 2 for A-Level) counts as <b>posted</b> for a subject once at least one learner has a mark for it — every learner without that mark is listed with exactly what is missing. Type the missing marks and click <b>Submit Missing Scores</b>; they are saved the same way as Post Scores (AOI out of 20, EOT out of 80 by default).</div></div>
-  <div class="form-row-2">
-    <div class="form-group"><label>Class *</label><select id="msClassSelect" onchange="loadMissingScores()"><option value="">Select a Class</option></select></div>
-    <div class="form-group"><label>Subject</label><select id="msSubjectSelect" onchange="renderMissingScores()"><option value="">All subjects</option></select></div>
-  </div>
-  <div class="form-row-2">
-    <div class="form-group"><label>Search learner</label><input type="text" id="msSearch" placeholder="🔍 ID or name…" oninput="renderMissingScores()" /></div>
-    <div class="form-group" style="display:flex;align-items:flex-end"><button type="button" class="btn btn-info btn-block" onclick="loadMissingScores()">🔄 Refresh</button></div>
-  </div>
-  <div id="msSummary" class="ms-summary"></div>
-  <div id="msResults"><p style="color:#999;text-align:center;padding:20px">Select a class to check for missing scores.</p></div>
-</div>
-
-<!-- PERFORMANCE ANALYSIS (with Attendance mode added) -->
-<div id="tabAnalysis" class="form-section">
-  <h2 class="section-title"><i class="fas fa-chart-line" style="color:var(--primary)"></i> Performance Analysis</h2>
-  <p class="section-desc">See how the whole school, a class, a subject, one learner, or attendance is performing. Marks are the same Total used on report cards.</p>
-  <div class="ana-mode" id="anaModeBar">
-    <button type="button" data-ana-view="overall" class="active" onclick="anaSetView('overall')">🏫 Whole School</button>
-    <button type="button" data-ana-view="class" onclick="anaSetView('class')">👥 Class</button>
-    <button type="button" data-ana-view="subject" onclick="anaSetView('subject')">📚 Subject</button>
-    <button type="button" data-ana-view="student" onclick="anaSetView('student')">🎓 Student</button>
-    <button type="button" data-ana-view="attendance" onclick="anaSetView('attendance')">📋 Attendance</button>
-  </div>
-  <div class="form-row-3">
-    <div class="form-group" id="anaClassGroup" style="display:none"><label>Class *</label><select id="anaClass" onchange="anaClassChanged()"><option value="">Select a Class</option></select></div>
-    <div class="form-group" id="anaSubjectGroup" style="display:none"><label>Subject *</label><select id="anaSubject" onchange="anaRun(false)"><option value="">Select a class first</option></select></div>
-    <div class="form-group" id="anaStudentGroup" style="display:none"><label>Learner *</label><select id="anaStudent" onchange="anaRun(false)"><option value="">Select a class first</option></select></div>
-    <div class="form-group" id="anaAttClassGroup" style="display:none"><label>Class (optional)</label><select id="anaAttClass" onchange="anaRun(false)"><option value="">All classes</option></select></div>
-  </div>
-  <div class="ana-actions">
-    <button type="button" class="btn btn-primary" onclick="anaRun(false,this)">📊 Analyse</button>
-    <button type="button" class="btn btn-secondary" onclick="anaRun(true,this)">🔄 Reload Marks</button>
-    <button type="button" class="btn btn-danger" onclick="anaDownloadPdf(this)">📄 Download PDF</button>
-    <button type="button" class="btn btn-success" onclick="anaDownloadExcel()">📗 Download Excel</button>
-  </div>
-  <div id="anaResults"><p class="ana-placeholder">Choose what to analyse above, then tap <b>Analyse</b>.</p></div>
-</div>
-
-<!-- ATTENDANCE (unchanged) -->
-<div id="tabAttendance" class="form-section">
-  <h2 class="section-title"><i class="fas fa-clipboard-check" style="color:var(--primary)"></i> Attendance</h2>
-  <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
-    <button type="button" id="attSubFace" onclick="switchAttendanceMode('face')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--bg1),var(--primary));color:#fff;font-family:inherit">📸 Face</button>
-    <button type="button" id="attSubQR" onclick="switchAttendanceMode('qr')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📱 QR Code</button>
-    <button type="button" id="attSubManual" onclick="switchAttendanceMode('manual')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">☑️ Manual</button>
-  </div>
-  <div id="attModeFace">
-    <div class="camera-container" id="cameraContainer"><video id="videoFeed" autoplay playsinline></video><div class="detection-status" id="detectionStatus">🔍 Waiting…</div></div>
-    <div class="camera-controls">
-      <button id="cameraToggleBtn" class="btn btn-info" onclick="startCamera()">📷 Start Camera</button>
-      <button class="btn btn-secondary" onclick="switchCamera()">🔄 Switch</button>
-      <button class="btn btn-primary" onclick="captureAndVerify()">📸 Capture & Verify</button>
-      <button class="btn btn-danger" onclick="stopCamera()">⏹ Stop</button>
+  <div class="learner-modal" id="learnerEditModal">
+    <div class="lm-box">
+      <h3 style="color:var(--primary);margin-bottom:12px">✏️ Edit Learner</h3>
+      <input type="hidden" id="mlEditOrigId" />
+      <div class="form-group"><label>Student ID</label><input type="text" id="mlEditId" readonly style="background:#f2f2f2" /></div>
+      <div class="form-group">
+        <label>Passport Photo</label>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div id="mlEditPhotoBox" style="width:70px;height:84px;flex-shrink:0;border-radius:8px;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;font-size:26px;color:#bbb;overflow:hidden;background:#fafafa">👤</div>
+          <div style="flex:1;min-width:0">
+            <input type="file" id="mlEditPhoto" accept="image/*" onchange="previewLearnerEditPhoto(this)" />
+            <div style="font-size:11px;color:#777;margin-top:4px">Choose a new photo to replace the current one.</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="mlEditName" /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Sex</label><select id="mlEditSex"><option value="">—</option><option>Male</option><option>Female</option></select></div>
+        <div class="form-group"><label>Stream</label><input type="text" id="mlEditStream" /></div>
+        <div class="form-group"><label>Residence</label><input type="text" id="mlEditResidence" /></div>
+        <div class="form-group"><label>Parent Name</label><input type="text" id="mlEditParent" /></div>
+        <div class="form-group"><label>Parent Phone</label><input type="text" id="mlEditPhone" /></div>
+        <div class="form-group"><label>Parent Email</label><input type="email" id="mlEditEmail" /></div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" type="button" onclick="closeLearnerEdit()">Cancel</button>
+        <button class="btn btn-primary" type="button" id="mlSaveBtn" onclick="saveLearnerEdit()">💾 Save Changes</button>
+      </div>
     </div>
-    <div style="margin-top:20px"><h4 style="color:var(--primary);font-size:14px">📋 Registered Faces</h4><div id="registeredFacesList" style="max-height:200px;overflow-y:auto;background:var(--surface-2);padding:10px;border-radius:8px"><p style="color:#999;text-align:center">No faces registered.</p></div></div>
   </div>
-  <div id="attModeQR" style="display:none">
-    <div class="qr-scanner-container" id="qrScannerContainer"><video id="qrVideo" autoplay playsinline></video><div class="qr-scan-overlay"></div></div>
-    <div class="camera-controls">
-      <button id="qrToggleBtn" class="btn btn-info" onclick="startQRScanner()">📷 Start QR Scanner</button>
-      <button class="btn btn-secondary" onclick="switchQRCamera()">🔄 Switch</button>
-      <button class="btn btn-danger" onclick="stopQRScanner()">⏹ Stop</button>
+
+  <!-- ============================= SCORES ============================= -->
+  <div id="tabScores" class="form-section">
+    <h2 class="section-title"><i class="fas fa-edit" style="color:var(--primary)"></i> Post Subject Scores</h2>
+    <div class="info-box">
+      <div class="info-title">📌 Score Entry Rules</div>
+      <div class="info-text">O-Level: tick which assessments you're entering (AOI 1–4 and/or EOT). Each AOI is stored in its own column. The report card shows all posted AOIs packed inside one AOI cell. A-Level: Paper 1 / Paper 2 / 100.</div>
     </div>
-    <div id="qrResult" class="qr-result"><div class="qr-student-name" id="qrStudentName"></div><div id="qrStudentId"></div><div style="margin-top:10px"><button class="btn btn-success btn-sm" onclick="markQRAttendance()">✅ Mark Present</button></div></div>
-    <div style="margin-top:15px"><h4 style="color:var(--primary);font-size:14px">📋 Recent QR Scans</h4><div id="qrScanHistory" style="max-height:200px;overflow-y:auto;background:var(--surface-2);padding:10px;border-radius:8px"><p style="color:#999;text-align:center">No scans yet.</p></div></div>
+
+    <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
+      <button type="button" id="levelOLevel" onclick="setScoreLevel('olevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📘 O-Level</button>
+      <button type="button" id="levelALevel" onclick="setScoreLevel('alevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📗 A-Level</button>
+    </div>
+
+    <details id="rmMarksBox" style="margin:14px 0;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff" ontoggle="if(this.open)rmInit()">
+      <summary style="cursor:pointer;font-weight:700;color:var(--primary);font-size:15px">🗑️ Remove learner marks</summary>
+      <div style="margin-top:12px">
+        <div class="info-box"><div class="info-text">Pick a class, then (optionally) a subject and a learner.</div></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Class</label><select id="rmClass" onchange="rmLoadClass()"><option value="">Select a Class</option></select></div>
+          <div class="form-group"><label>Subject</label><select id="rmSubject" onchange="rmRenderList()"><option value="">All subjects</option></select></div>
+        </div>
+        <div class="form-group"><label>Learner</label><select id="rmStudent" onchange="rmRenderList()"><option value="">All learners</option></select></div>
+        <div id="rmPreview" style="font-size:13px;margin:8px 0;color:var(--text-2)"></div>
+        <button type="button" class="btn btn-danger btn-sm" id="rmBtn" onclick="removeMarksUI()">🗑 Remove marks</button>
+      </div>
+    </details>
+
+    <form id="scoresForm" onsubmit="postScores(event)">
+      <div class="form-group"><label>Select Class *</label><select id="scoreClassSelect" onchange="updateScoreClassInfo(); updateScoreEntryMode()"><option value="">Select a Class</option></select></div>
+      <div class="info-box"><div class="info-title">📌 Class</div><div class="info-text" id="scoreClassInfo">Select a class</div><div id="levelDisplay" style="font-size:11px;color:var(--text-3);margin-top:3px"></div></div>
+
+      <div id="olevelScoreEntry">
+        <div class="form-row-2">
+          <div class="form-group"><label>Subject *</label>
+            <select id="scoreSubjectOLevel">
+              <option value="">Select Subject</option>
+              <option>English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+              <option>Biology</option><option>Geography</option><option>History</option><option>CRE</option>
+              <option>IRE</option><option>Computer Studies</option><option>ICT</option><option>Luganda</option>
+              <option>Kiswahili</option><option>Agriculture</option><option>Entrepreneurship</option>
+              <option>Food and Nutrition</option><option>Runyankole Rukiga</option><option>Art and Design</option>
+              <option>Literature in English</option><option>Physical Education</option><option>Performing Arts</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Teacher Initials *</label><input type="text" id="teacherInitialsOLevel" maxlength="5" style="text-transform:uppercase" /></div>
+        </div>
+        <div class="form-group">
+          <label>Which assessments are you entering? <span style="color:var(--danger)">*</span></label>
+          <div class="aoi-tick-grid">
+            <label><input type="checkbox" id="admChkAOI1" onchange="updateOLevelExamDisplay()" /> AOI 1</label>
+            <label><input type="checkbox" id="admChkAOI2" onchange="updateOLevelExamDisplay()" /> AOI 2</label>
+            <label><input type="checkbox" id="admChkAOI3" onchange="updateOLevelExamDisplay()" /> AOI 3</label>
+            <label><input type="checkbox" id="admChkAOI4" onchange="updateOLevelExamDisplay()" /> AOI 4</label>
+            <label><input type="checkbox" id="admChkEOT" onchange="updateOLevelExamDisplay()" /> EOT</label>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group admMaxBox" id="aoi1MaxContainer" style="display:none"><label>AOI 1 Max</label><input type="number" id="aoi1Max" value="20" min="1" onchange="renderScoreTable()" /></div>
+          <div class="form-group admMaxBox" id="aoi2MaxContainer" style="display:none"><label>AOI 2 Max</label><input type="number" id="aoi2Max" value="20" min="1" onchange="renderScoreTable()" /></div>
+          <div class="form-group admMaxBox" id="aoi3MaxContainer" style="display:none"><label>AOI 3 Max</label><input type="number" id="aoi3Max" value="20" min="1" onchange="renderScoreTable()" /></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group admMaxBox" id="aoi4MaxContainer" style="display:none"><label>AOI 4 Max</label><input type="number" id="aoi4Max" value="20" min="1" onchange="renderScoreTable()" /></div>
+          <div class="form-group admMaxBox" id="eotMaxContainer" style="display:none"><label>EOT Max</label><input type="number" id="eotMax" value="80" min="1" onchange="renderScoreTable()" /></div>
+          <div class="form-group"></div>
+        </div>
+      </div>
+
+      <div id="alevelScoreEntry" style="display:none">
+        <div class="form-row-3">
+          <div class="form-group"><label>Subject *</label>
+            <select id="scoreSubjectALevel" onchange="updateALevelWeight()">
+              <option value="">Select Subject</option>
+              <option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option>
+              <option>English</option><option>Geography</option><option>History</option><option>Divinity</option>
+              <option>IRE</option><option>Computer Studies</option><option>ICT</option><option>Luganda</option>
+              <option>Kiswahili</option><option>Agriculture</option><option>Entrepreneurship</option>
+              <option>General Paper</option><option>Subsidiary Mathematics</option>
+              <option>Food and Nutrition</option><option>Runyankole Rukiga</option><option>Art and Design</option>
+              <option>Economics</option><option>Literature in English</option><option>French</option><option>German</option><option>Latin</option><option>Lusoga</option><option>Arabic</option><option>Music</option><option>Clothing and Textiles</option><option>Technical Drawing (Mechanical)</option><option>Technical Drawing (Building)</option><option>Woodwork</option><option>Engineering Metalwork</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Teacher Initials *</label><input type="text" id="teacherInitialsALevel" maxlength="5" style="text-transform:uppercase" /></div>
+          <div class="form-group"><label>Paper Selection</label>
+            <select id="paperSelectionALevel" onchange="updateALevelPaperDisplay()">
+              <option value="both" selected>Both Papers</option>
+              <option value="paper1">Paper 1 Only</option>
+              <option value="paper2">Paper 2 Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>Subject Weight</label>
+            <select id="aLevelWeight"><option value="3">Weight 3</option><option value="1">Weight 1</option></select>
+          </div>
+          <div class="form-group" id="paper1MaxContainer"><label>Paper 1 Max: <input type="number" id="paper1Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="renderScoreTable()" /></label></div>
+          <div class="form-group" id="paper2MaxContainer"><label>Paper 2 Max: <input type="number" id="paper2Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="renderScoreTable()" /></label></div>
+        </div>
+      </div>
+
+      <div class="form-group"><input type="text" id="scoreSearchInput" placeholder="🔍 Search by ID or Name…" onkeyup="filterScoreRows()" /></div>
+      <div class="table-wrap">
+        <table class="score-table">
+          <thead><tr id="scoreTableHead"><th>ID</th><th>Name</th><th>Average %</th></tr></thead>
+          <tbody id="scoreTableBody"><tr><td colspan="3" style="text-align:center;color:#999;padding:30px">⏳ Select a class + tick assessments.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="btn-group" style="margin-top:15px">
+        <button type="button" class="btn btn-secondary" onclick="resetScoresForm()">🔄 Reset</button>
+        <button type="submit" class="btn btn-primary" id="scoreSubmitBtn">📤 Post Scores</button>
+      </div>
+    </form>
+
+    <div id="scoreSuccess" style="display:none">
+      <div style="background:#d4edda;padding:30px;border-radius:var(--radius-md);text-align:center;border:1px solid #c3e6cb">
+        <div style="font-size:48px">✅</div>
+        <h2 style="color:#155724">Scores Posted!</h2>
+        <p id="scoreSuccessMsg"></p>
+        <button class="btn btn-primary" onclick="resetScoresForm()">📊 Post More</button>
+      </div>
+    </div>
   </div>
-  <div id="attModeManual" style="display:none">
+
+  <!-- ============================= MANAGE SCORES ============================= -->
+  <div id="tabManageScores" class="form-section">
+    <h2 class="section-title"><i class="fas fa-tasks" style="color:var(--primary)"></i> Manage Scores — Missing Marks</h2>
+    <div class="info-box">
+      <div class="info-title">📌 How it works</div>
+      <div class="info-text">Choose a class to see which learners are missing marks. An assessment counts as <b>posted</b> for a subject once at least one learner has a mark for it. Every learner without that mark is listed with exactly what is missing. Type the missing marks and click <b>Submit Missing Scores</b>.</div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Class *</label><select id="msClassSelect" onchange="loadMissingScores()"><option value="">Select a Class</option></select></div>
+      <div class="form-group"><label>Subject</label><select id="msSubjectSelect" onchange="renderMissingScores()"><option value="">All subjects</option></select></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Search learner</label><input type="text" id="msSearch" placeholder="🔍 ID or name…" oninput="renderMissingScores()" /></div>
+      <div class="form-group" style="display:flex;align-items:flex-end"><button type="button" class="btn btn-info btn-block" onclick="loadMissingScores()">🔄 Refresh</button></div>
+    </div>
+    <div id="msSummary" class="ms-summary"></div>
+    <div id="msResults"><p style="color:#999;text-align:center;padding:20px">Select a class to check for missing scores.</p></div>
+  </div>
+
+  <!-- ============================= PERFORMANCE ANALYSIS ============================= -->
+  <div id="tabAnalysis" class="form-section">
+    <h2 class="section-title"><i class="fas fa-chart-line" style="color:var(--primary)"></i> Performance Analysis</h2>
+    <p class="section-desc">See how the whole school, a class, a subject, one learner, or attendance is performing. Marks are the same Total used on report cards.</p>
+
+    <div class="ana-mode" id="anaModeBar">
+      <button type="button" data-ana-view="overall" class="active" onclick="anaSetView('overall')">🏫 Whole School</button>
+      <button type="button" data-ana-view="class" onclick="anaSetView('class')">👥 Class</button>
+      <button type="button" data-ana-view="subject" onclick="anaSetView('subject')">📚 Subject</button>
+      <button type="button" data-ana-view="student" onclick="anaSetView('student')">🎓 Student</button>
+      <button type="button" data-ana-view="attendance" onclick="anaSetView('attendance')">📋 Attendance</button>
+    </div>
+
     <div class="form-row-3">
-      <div class="form-group"><label>Class *</label><select id="manualAttClassSelect" onchange="loadManualAttendanceStudents()"><option value="">Select a Class</option></select></div>
-      <div class="form-group"><label>Date</label><input type="date" id="manualAttDate" /></div>
-      <div class="form-group"><label>Term / Year</label>
-        <div style="display:flex;gap:8px">
-          <select id="manualAttTerm" style="flex:1"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select>
-          <select id="manualAttYear" style="flex:1"><option>2025</option><option selected>2026</option><option>2027</option></select>
+      <div class="form-group" id="anaClassGroup" style="display:none"><label>Class *</label><select id="anaClass" onchange="anaClassChanged()"><option value="">Select a Class</option></select></div>
+      <div class="form-group" id="anaSubjectGroup" style="display:none"><label>Subject *</label><select id="anaSubject" onchange="anaRun(false)"><option value="">Select a class first</option></select></div>
+      <div class="form-group" id="anaStudentGroup" style="display:none"><label>Learner *</label><select id="anaStudent" onchange="anaRun(false)"><option value="">Select a class first</option></select></div>
+      <div class="form-group" id="anaAttClassGroup" style="display:none"><label>Class (optional)</label><select id="anaAttClass" onchange="anaRun(false)"><option value="">All classes</option></select></div>
+    </div>
+
+    <div class="ana-actions">
+      <button type="button" class="btn btn-primary" onclick="anaRun(false,this)">📊 Analyse</button>
+      <button type="button" class="btn btn-secondary" onclick="anaRun(true,this)">🔄 Reload Marks</button>
+      <button type="button" class="btn btn-danger" onclick="anaDownloadPdf(this)">📄 Download PDF</button>
+      <button type="button" class="btn btn-success" onclick="anaDownloadExcel()">📗 Download Excel</button>
+    </div>
+
+    <div id="anaResults"><p class="ana-placeholder">Choose what to analyse above, then tap <b>Analyse</b>.</p></div>
+  </div>
+
+  <!-- ============================= ATTENDANCE ============================= -->
+  <div id="tabAttendance" class="form-section">
+    <h2 class="section-title"><i class="fas fa-clipboard-check" style="color:var(--primary)"></i> Attendance</h2>
+
+    <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
+      <button type="button" id="attSubFace" onclick="switchAttendanceMode('face')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--bg1),var(--primary));color:#fff;font-family:inherit">📸 Face</button>
+      <button type="button" id="attSubQR" onclick="switchAttendanceMode('qr')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📱 QR Code</button>
+      <button type="button" id="attSubManual" onclick="switchAttendanceMode('manual')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">☑️ Manual</button>
+    </div>
+
+    <div id="attModeFace">
+      <div class="camera-container" id="cameraContainer">
+        <video id="videoFeed" autoplay playsinline></video>
+        <div class="detection-status" id="detectionStatus">🔍 Waiting…</div>
+      </div>
+      <div class="camera-controls">
+        <button id="cameraToggleBtn" class="btn btn-info" onclick="startCamera()">📷 Start Camera</button>
+        <button class="btn btn-secondary" onclick="switchCamera()">🔄 Switch</button>
+        <button class="btn btn-primary" onclick="captureAndVerify()">📸 Capture & Verify</button>
+        <button class="btn btn-danger" onclick="stopCamera()">⏹ Stop</button>
+      </div>
+      <div style="margin-top:20px">
+        <h4 style="color:var(--primary);font-size:14px">📋 Registered Faces</h4>
+        <div id="registeredFacesList" style="max-height:200px;overflow-y:auto;background:var(--surface-2);padding:10px;border-radius:8px"><p style="color:#999;text-align:center">No faces registered.</p></div>
+      </div>
+    </div>
+
+    <div id="attModeQR" style="display:none">
+      <div class="qr-scanner-container" id="qrScannerContainer">
+        <video id="qrVideo" autoplay playsinline></video>
+        <div class="qr-scan-overlay"></div>
+      </div>
+      <div class="camera-controls">
+        <button id="qrToggleBtn" class="btn btn-info" onclick="startQRScanner()">📷 Start QR Scanner</button>
+        <button class="btn btn-secondary" onclick="switchQRCamera()">🔄 Switch</button>
+        <button class="btn btn-danger" onclick="stopQRScanner()">⏹ Stop</button>
+      </div>
+      <div id="qrResult" class="qr-result">
+        <div class="qr-student-name" id="qrStudentName"></div>
+        <div id="qrStudentId"></div>
+        <div style="margin-top:10px"><button class="btn btn-success btn-sm" onclick="markQRAttendance()">✅ Mark Present</button></div>
+      </div>
+      <div style="margin-top:15px">
+        <h4 style="color:var(--primary);font-size:14px">📋 Recent QR Scans</h4>
+        <div id="qrScanHistory" style="max-height:200px;overflow-y:auto;background:var(--surface-2);padding:10px;border-radius:8px"><p style="color:#999;text-align:center">No scans yet.</p></div>
+      </div>
+    </div>
+
+    <div id="attModeManual" style="display:none">
+      <div class="form-row-3">
+        <div class="form-group"><label>Class *</label><select id="manualAttClassSelect" onchange="loadManualAttendanceStudents()"><option value="">Select a Class</option></select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="manualAttDate" /></div>
+        <div class="form-group"><label>Term / Year</label>
+          <div style="display:flex;gap:8px">
+            <select id="manualAttTerm" style="flex:1"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select>
+            <select id="manualAttYear" style="flex:1"><option>2025</option><option selected>2026</option><option>2027</option></select>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;padding:12px;background:var(--surface-2);border-radius:10px">
+        <button class="btn btn-success btn-sm" onclick="markAllManual('present')">✅ All Present</button>
+        <button class="btn btn-danger btn-sm" onclick="markAllManual('absent')">❌ All Absent</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetManualAttendance()">🔄 Reset</button>
+        <input type="text" id="manualAttSearch" placeholder="🔍 Search…" onkeyup="filterManualAttendance()" style="flex:1;min-width:200px;padding:10px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px" />
+      </div>
+      <div id="manualAttGrid" class="attendance-check-grid"><p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Select a class.</p></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="btn btn-secondary" onclick="resetManualAttendance()">🔄 Reset</button>
+        <button class="btn btn-primary" id="manualAttSaveBtn" onclick="saveManualAttendance()">💾 Save Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= FACE REG ============================= -->
+  <div id="tabFaceReg" class="form-section">
+    <h2 class="section-title"><i class="fas fa-user-tag" style="color:var(--primary)"></i> Face Registration</h2>
+    <div class="form-row-2">
+      <div class="form-group"><label>Person ID *</label><input type="text" id="regFaceId" /></div>
+      <div class="form-group"><label>Full Name *</label><input type="text" id="regFaceName" /></div>
+    </div>
+    <div class="form-group"><label>Role</label><select id="regFaceRole"><option value="student">Student</option><option value="teacher">Teacher</option><option value="staff">Staff</option></select></div>
+    <div class="camera-container" style="max-width:400px;margin:15px auto">
+      <video id="faceRegVideo" autoplay playsinline></video>
+      <div class="detection-status" id="faceRegStatus">📸 Position face</div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-success" onclick="startFaceRegCamera()">📷 Start</button>
+      <button class="btn btn-secondary" onclick="switchFaceRegCamera()">🔄 Switch</button>
+      <button class="btn btn-primary" onclick="registerFaceFromTab()">📸 Register Face</button>
+      <button class="btn btn-danger" onclick="stopFaceRegCamera()">⏹ Stop</button>
+    </div>
+    <div style="margin-top:20px">
+      <h4 style="color:var(--primary);font-size:14px">📋 Registered Faces</h4>
+      <div class="face-registered-grid" id="registeredFacesGrid"><p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">No faces yet</p></div>
+    </div>
+  </div>
+
+  <!-- ============================= FEES ============================= -->
+  <div id="tabFees" class="form-section">
+    <h2 class="section-title"><i class="fas fa-money-bill-wave" style="color:var(--primary)"></i> Fees Ledger</h2>
+    <div class="form-row-3">
+      <div class="form-group"><label>Student *</label><select id="feesStudentSelect"><option value="">Select Student</option></select></div>
+      <div class="form-group"><label>Amount Paid *</label><input type="number" id="feesAmount" min="0" step="1000" /></div>
+      <div class="form-group"><label>Payment Method</label><select id="feesMethod"><option value="cash">Cash</option><option value="mobile">Mobile Money</option><option value="bank">Bank Transfer</option><option value="cheque">Cheque</option></select></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Term</label><select id="feesTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select></div>
+      <div class="form-group"><label>Year</label><select id="feesYear"><option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option></select></div>
+    </div>
+    <div class="form-group"><label>Receipt Number</label><input type="text" id="feesReceipt" placeholder="Auto" disabled /></div>
+    <div class="form-group"><label>Narration</label><input type="text" id="feesNarration" placeholder="Optional" /></div>
+
+    <div class="btn-group-3">
+      <button type="button" class="btn btn-success" onclick="recordFeePayment(event)">💰 Record Payment</button>
+      <button type="button" class="btn btn-secondary" onclick="resetFeesForm()">🔄 Reset</button>
+      <button type="button" class="btn btn-info" onclick="loadFeesData()">📋 Load</button>
+    </div>
+
+    <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📊 Summary</h4>
+    <div class="stats-grid">
+      <div class="stat-card success"><div class="stat-number" id="totalFeesCollected">0</div><div class="stat-label">Total Collected</div></div>
+    </div>
+
+    <div class="form-group"><input type="text" id="feesSearch" placeholder="🔍 Search…" onkeyup="filterFeesRecords()" /></div>
+    <div id="feesRecordsContainer" style="max-height:400px;overflow-y:auto"><p style="color:#999;text-align:center;padding:20px">No records.</p></div>
+  </div>
+
+  <!-- ============================= EXPENSES ============================= -->
+  <div id="tabExpenses" class="form-section">
+    <h2 class="section-title"><i class="fas fa-receipt" style="color:var(--primary)"></i> Expenses</h2>
+    <div class="form-row-3">
+      <div class="form-group"><label>Description *</label><input type="text" id="expenseDesc" placeholder="e.g., Stationery" /></div>
+      <div class="form-group"><label>Amount *</label><input type="number" id="expenseAmount" min="0" step="100" /></div>
+      <div class="form-group"><label>Category</label>
+        <select id="expenseCategory">
+          <option value="stationery">Stationery</option><option value="maintenance">Maintenance</option>
+          <option value="salaries">Salaries</option><option value="utilities">Utilities</option>
+          <option value="transport">Transport</option><option value="food">Food</option><option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Date</label><input type="date" id="expenseDate" /></div>
+      <div class="form-group"><label>Narration</label><input type="text" id="expenseNarration" placeholder="Optional" /></div>
+    </div>
+
+    <div class="btn-group-3">
+      <button type="button" class="btn btn-danger" onclick="recordExpense(event)">💳 Record Expense</button>
+      <button type="button" class="btn btn-secondary" onclick="resetExpenseForm()">🔄 Reset</button>
+      <button type="button" class="btn btn-info" onclick="loadExpenses()">📋 Load</button>
+    </div>
+
+    <h4 style="margin:18px 0 8px;color:var(--primary);font-size:14px">📊 Summary</h4>
+    <div class="stats-grid">
+      <div class="stat-card danger"><div class="stat-number" id="totalExpenses">0</div><div class="stat-label">Total Expenses</div></div>
+      <div class="stat-card warning"><div class="stat-number" id="expensesToday">0</div><div class="stat-label">Today</div></div>
+    </div>
+
+    <div id="expensesContainer" style="max-height:400px;overflow-y:auto"><p style="color:#999;text-align:center;padding:20px">No records.</p></div>
+  </div>
+
+  <!-- ============================= REPORTS ============================= -->
+  <div id="tabReports" class="form-section">
+    <h2 class="section-title"><i class="fas fa-file-pdf" style="color:var(--primary)"></i> Full Report Cards</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:13px">
+      <label for="reportTplQuick" style="font-weight:700">🎨 Report design:</label>
+      <select id="reportTplQuick" onchange="quickSwitchReportTpl(this.value)" style="padding:8px 10px;border:2px solid var(--border);border-radius:8px;font-family:inherit">
+        <option value="classic">Classic (current design)</option>
+        <option value="competency">Competency report (AOI 20 / 3 + EOT 80)</option>
+      </select>
+      <span style="color:var(--text-2);font-size:12px">More options in Settings → Report Card Design</span>
+    </div>
+
+    <div class="form-group"><label>Select Class *</label><select id="reportClassSelect" onchange="updateReportClassInfo()"><option value="">Select a Class</option></select></div>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:15px 0">
+      <input type="text" id="searchInput" placeholder="Search by ID or Name…" style="flex:1;padding:12px;border:2px solid var(--border);border-radius:8px;min-width:200px;font-family:inherit" />
+      <button class="btn btn-success" onclick="searchStudent(event)">🔍 Search</button>
+      <button class="btn btn-primary" onclick="fetchReportData()">📋 Load All</button>
+      <button class="btn btn-danger" onclick="downloadReportsPDF(event)">📥 Download PDF</button>
+    </div>
+
+    <div id="printSelectionBar">
+      <div style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><span>📋</span><span>Selected:</span><span class="psb-count" id="psbCount">0</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="psb-btn-selectall" onclick="selectAllReports()">✅ Select All</button>
+        <button type="button" class="psb-btn-clear" onclick="clearReportSelection()">✖️ Clear</button>
+        <button type="button" class="psb-btn-print" id="psbPrintBtn" onclick="downloadSelectedReportsPDF()" disabled>📥 Download Selected PDF</button>
+      </div>
+    </div>
+
+    <div id="reportResults"></div>
+  </div>
+
+  <!-- ============================= MINI ============================= -->
+  <div id="tabMini" class="form-section">
+    <h2 class="section-title"><i class="fas fa-file" style="color:var(--primary)"></i> Mini Reports</h2>
+    <div class="form-group"><label>Select Class *</label><select id="miniClassSelect" onchange="updateMiniClassInfo(); loadMiniReports()"><option value="">Select a Class</option></select></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:15px 0">
+      <input type="text" id="miniSearchInput" placeholder="🔍 Search…" onkeyup="filterMiniReports()" style="flex:1;padding:12px;border:2px solid var(--border);border-radius:8px;min-width:200px;font-family:inherit" />
+      <button class="btn btn-success" onclick="loadMiniReports()">📋 Load All</button>
+      <button class="btn btn-danger" onclick="downloadMiniReportsPDF(event)">📥 Download PDF</button>
+    </div>
+    <div id="miniResults"></div>
+  </div>
+
+  <!-- ============================= DOCUMENTS ============================= -->
+  <div id="tabDocuments" class="form-section">
+    <h2 class="section-title"><i class="fas fa-file-word" style="color:var(--primary)"></i> Documents</h2>
+    <div class="form-row-3">
+      <div class="form-group"><label>Class *</label><select id="docClassSelect" onchange="updateDocClassInfo()"><option value="">Select</option></select></div>
+      <div class="form-group"><label>Subject</label>
+        <select id="docSubjectSelect">
+          <option value="">All Subjects</option>
+          <option>English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+          <option>Biology</option><option>Geography</option><option>History</option><option>CRE</option>
+          <option>Computer Studies</option><option>Luganda</option><option>Kiswahili</option>
+          <option>Agriculture</option><option>Entrepreneurship</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Type</label>
+        <select id="docTypeSelect">
+          <option value="classlist">📋 Class Register</option>
+          <option value="scoresheet">📊 Score Sheet</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0">
+      <button class="btn btn-success" onclick="generateDocument(event)">📄 Generate</button>
+      <button class="btn btn-primary" onclick="downloadDocument(event)">📥 Download</button>
+      <button class="btn btn-secondary" onclick="printDocument()">🖨️ Print</button>
+    </div>
+    <div id="documentPreview" style="margin-top:20px"><p style="color:#999;text-align:center;padding:20px">Generate a document first.</p></div>
+  </div>
+
+  <!-- ============================= PROMOTE ============================= -->
+  <div id="tabPromote" class="form-section">
+    <h2 class="section-title"><i class="fas fa-arrow-up" style="color:var(--primary)"></i> Promote Students</h2>
+    <p class="section-desc">Move students from one class to the next. Profiles are moved to the destination class.</p>
+
+    <div style="background:var(--surface-2);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border);margin-bottom:15px">
+      <div class="form-row-3">
+        <div class="form-group"><label>From Class *</label><select id="promoteFromClass" onchange="loadPromotePupils()"><option value="">Select source class</option></select></div>
+        <div class="form-group"><label>To Class *</label><select id="promoteToClass"><option value="">Select destination class</option></select></div>
+        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary btn-block" onclick="loadPromotePupils()">📋 Load Students</button></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn btn-success btn-sm" onclick="selectAllPromote(true)">✅ Select All</button>
+      <button class="btn btn-secondary btn-sm" onclick="selectAllPromote(false)">✖️ Clear</button>
+      <input type="text" id="promoteSearch" placeholder="🔍 filter…" oninput="filterPromoteList()" style="flex:1;min-width:200px;padding:10px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px" />
+    </div>
+
+    <div id="promoteList" style="background:var(--surface-2);padding:12px;border-radius:8px;max-height:500px;overflow-y:auto">
+      <p style="color:#999;text-align:center;padding:20px">Select a class and click Load Students.</p>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-secondary" onclick="loadPromotePupils()">🔄 Reset</button>
+      <button class="btn btn-primary" id="promoteSubmitBtn" onclick="doPromote(event)">🚀 Promote Selected</button>
+    </div>
+  </div>
+
+  <!-- ============================= TIMETABLE ============================= -->
+  <div id="tabTimetable" class="form-section">
+    <h2 class="section-title"><i class="fas fa-clock" style="color:var(--primary)"></i> Timetable</h2>
+    <div class="form-row-3">
+      <div class="form-group"><label>Class *</label><select id="ttClassSelect" onchange="loadTimetable()"><option value="">Select</option></select></div>
+      <div class="form-group"><label>Term</label><select id="ttTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select></div>
+      <div class="form-group"><label>Year</label><select id="ttYear"><option>2025</option><option selected>2026</option><option>2027</option></select></div>
+    </div>
+
+    <div style="background:var(--surface-2);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border)">
+      <div class="form-row-3">
+        <div class="form-group"><label>Day</label>
+          <select id="ttDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select>
+        </div>
+        <div class="form-group"><label>Period</label>
+          <select id="ttPeriod">
+            <option>08:00 - 08:40</option><option>08:40 - 09:20</option><option>09:20 - 10:00</option>
+            <option>10:00 - 10:20 (Break)</option><option>10:20 - 11:00</option><option>11:00 - 11:40</option>
+            <option>11:40 - 12:20</option><option>12:20 - 13:00</option><option>13:00 - 14:00 (Lunch)</option>
+            <option>14:00 - 14:40</option><option>14:40 - 15:20</option><option>15:20 - 16:00</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Subject</label><input type="text" id="ttSubject" /></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Teacher</label><input type="text" id="ttTeacher" /></div>
+        <div class="form-group"><label>Room</label><input type="text" id="ttRoom" /></div>
+        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-success btn-block" onclick="addTimetablePeriod(event)">➕ Add Period</button></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin:15px 0;flex-wrap:wrap">
+      <button class="btn btn-info" onclick="loadTimetable()">📋 Load</button>
+      <button class="btn btn-danger" onclick="clearTimetable()">🗑️ Clear</button>
+    </div>
+
+    <div id="timetableDisplay" style="overflow-x:auto"><p style="color:#999;text-align:center;padding:20px">Select a class.</p></div>
+  </div>
+
+  <!-- ============================= PROGRAM ============================= -->
+  <div id="tabProgram" class="form-section">
+    <h2 class="section-title"><i class="fas fa-calendar-check" style="color:var(--primary)"></i> Term Program</h2>
+    <div style="background:var(--surface-2);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border)">
+      <div class="form-row-3">
+        <div class="form-group"><label>Date</label><input type="date" id="progDate" /></div>
+        <div class="form-group"><label>Event Title</label><input type="text" id="progTitle" /></div>
+        <div class="form-group"><label>Category</label>
+          <select id="progCategory">
+            <option value="academic">📚 Academic</option><option value="sports">⚽ Sports</option>
+            <option value="religious">🙏 Religious</option><option value="meeting">👥 Meeting</option>
+            <option value="holiday">🏖️ Holiday</option><option value="other">📌 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="progDesc" rows="2"></textarea></div>
+      <button class="btn btn-success" onclick="addProgramItem(event)">➕ Add</button>
+    </div>
+    <div id="programDisplay" style="margin-top:15px"></div>
+  </div>
+
+  <!-- ============================= NOTICES ============================= -->
+  <div id="tabNotices" class="form-section">
+    <h2 class="section-title"><i class="fas fa-bullhorn" style="color:var(--primary)"></i> Notice Board</h2>
+    <div style="background:var(--surface-2);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border)">
+      <div class="form-row-3">
+        <div class="form-group"><label>Title *</label><input type="text" id="noticeTitle" /></div>
+        <div class="form-group"><label>Priority</label>
+          <select id="noticePriority">
+            <option value="low">🟢 Low</option><option value="medium" selected>🟠 Medium</option><option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Target</label>
+          <select id="noticeTarget">
+            <option value="all">👥 Everyone</option><option value="students">👨‍🎓 Students</option>
+            <option value="parents">👨‍👩‍👦 Parents</option><option value="staff">🧑‍💼 Staff</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Content *</label><textarea id="noticeBody" rows="4"></textarea></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Expiry</label><input type="date" id="noticeExpiry" /></div>
+        <div class="form-group"><label>Publish Date</label><input type="date" id="noticeDate" /></div>
+      </div>
+      <button class="btn btn-success" onclick="postNotice(event)">📢 Post</button>
+    </div>
+    <div id="noticesDisplay" style="margin-top:15px"></div>
+  </div>
+
+  <!-- ============================= CHAT ============================= -->
+  <div id="tabChat" class="form-section">
+    <h2 class="section-title"><i class="fas fa-comment-dots" style="color:var(--primary)"></i> Messaging</h2>
+    <div class="chat-container">
+      <div class="chat-sidebar">
+        <div style="padding:10px 0;font-weight:700;color:var(--primary);border-bottom:1px solid var(--border);margin-bottom:10px;font-size:14px">👥 Contacts</div>
+        <div id="chatUserList"><p style="color:#999;font-size:13px;padding:10px">Loading…</p></div>
+      </div>
+      <div class="chat-messages">
+        <div class="chat-header" id="chatHeader">Select a user</div>
+        <div class="messages-area" id="messagesArea"><p style="color:#999;text-align:center;padding:20px">Select a user.</p></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Type…" onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="btn btn-primary" onclick="sendMessage()">📤</button>
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;padding:12px;background:var(--surface-2);border-radius:10px">
-      <button class="btn btn-success btn-sm" onclick="markAllManual('present')">✅ All Present</button>
-      <button class="btn btn-danger btn-sm" onclick="markAllManual('absent')">❌ All Absent</button>
-      <button class="btn btn-secondary btn-sm" onclick="resetManualAttendance()">🔄 Reset</button>
-      <input type="text" id="manualAttSearch" placeholder="🔍 Search…" onkeyup="filterManualAttendance()" style="flex:1;min-width:200px;padding:10px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px" />
-    </div>
-    <div id="manualAttGrid" class="attendance-check-grid"><p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Select a class.</p></div>
-    <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
-      <button class="btn btn-secondary" onclick="resetManualAttendance()">🔄 Reset</button>
-      <button class="btn btn-primary" id="manualAttSaveBtn" onclick="saveManualAttendance()">💾 Save Attendance</button>
-    </div>
-  </div>
-</div>
-
-<!-- FACE REG -->
-<div id="tabFaceReg" class="form-section">
-  <h2 class="section-title"><i class="fas fa-user-tag" style="color:var(--primary)"></i> Face Registration</h2>
-  <div class="form-row-2">
-    <div class="form-group"><label>Person ID *</label><input type="text" id="regFaceId" /></div>
-    <div class="form-group"><label>Full Name *</label><input type="text" id="regFaceName" /></div>
-  </div>
-  <div class="form-group"><label>Role</label><select id="regFaceRole"><option value="student">Student</option><option value="teacher">Teacher</option><option value="staff">Staff</option></select></div>
-  <div class="camera-container" style="max-width:400px;margin:15px auto">
-    <video id="faceRegVideo" autoplay playsinline></video>
-    <div class="detection-status" id="faceRegStatus">📸 Position face</div>
-  </div>
-  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    <button class="btn btn-success" onclick="startFaceRegCamera()">📷 Start</button>
-    <button class="btn btn-secondary" onclick="switchFaceRegCamera()">🔄 Switch</button>
-    <button class="btn btn-primary" onclick="registerFaceFromTab()">📸 Register Face</button>
-    <button class="btn btn-danger" onclick="stopFaceRegCamera()">⏹ Stop</button>
-  </div>
-  <div style="margin-top:20px"><h4 style="color:var(--primary);font-size:14px">📋 Registered Faces</h4><div class="face-registered-grid" id="registeredFacesGrid"><p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">No faces yet</p></div></div>
-</div>
-
-<!-- FEES, EXPENSES, REPORTS, MINI, DOCUMENTS (unchanged) -->
-<!-- ... keep existing blocks unchanged ... -->
-
-<!-- ID CARDS (NEW) -->
-<div id="tabIdcards" class="form-section">
-  <h2 class="section-title"><i class="fas fa-id-card" style="color:var(--primary)"></i> ID Cards</h2>
-  <p class="section-desc">Generate learner and staff ID cards with QR codes. Scanning a learner QR shows fees balance, attendance, and performance per subject.</p>
-  <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
-    <button type="button" id="idTabLearner" onclick="switchIdCardType('learner')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--bg1),var(--primary));color:#fff;font-family:inherit">🎓 Learner IDs</button>
-    <button type="button" id="idTabStaff" onclick="switchIdCardType('staff')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">🧑‍💼 Staff IDs</button>
   </div>
 
-  <div id="idcardLearnerPanel">
-    <div class="form-row-2">
-      <div class="form-group"><label>Class *</label><select id="idLearnerClass" onchange="loadIdCardStudents()"><option value="">Select a Class</option></select></div>
-      <div class="form-group"><label>Search</label><input type="text" id="idLearnerSearch" placeholder="🔍 ID or name…" oninput="filterIdCardStudents()" /></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="btn btn-success btn-sm" onclick="selectAllIdStudents(true)">✅ Select All</button>
-      <button class="btn btn-secondary btn-sm" onclick="selectAllIdStudents(false)">✖️ Clear</button>
-    </div>
-    <div id="idLearnerList" style="max-height:240px;overflow-y:auto;background:var(--surface-2);border-radius:8px;padding:8px;margin-bottom:14px"><p style="text-align:center;padding:20px;color:#999">Select a class to load learners.</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="btn btn-primary" onclick="generateLearnerIdCards()">🪪 Generate Selected IDs</button>
-      <button class="btn btn-info" onclick="printIdCards()">🖨️ Print</button>
-      <button class="btn btn-success" onclick="downloadIdCardsPdf()">📥 Download PDF</button>
-    </div>
-  </div>
+  <!-- ============================= ID CARDS ============================= -->
+  <div id="tabIdcards" class="form-section">
+    <h2 class="section-title"><i class="fas fa-id-card" style="color:var(--primary)"></i> ID Cards</h2>
+    <p class="section-desc">Generate learner and staff ID cards with QR codes. Scanning a learner QR shows fees balance, attendance, and performance per subject.</p>
 
-  <div id="idcardStaffPanel" style="display:none">
-    <div class="form-group"><label>Staff Member *</label><select id="idStaffSelect" onchange="renderStaffIdCard()"><option value="">Select Staff</option></select></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="btn btn-primary" onclick="generateStaffIdCard()">🪪 Generate ID</button>
-      <button class="btn btn-info" onclick="printIdCards()">🖨️ Print</button>
-      <button class="btn btn-success" onclick="downloadIdCardsPdf()">📥 Download PDF</button>
+    <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
+      <button type="button" id="idTabLearner" onclick="switchIdCardType('learner')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--bg1),var(--primary));color:#fff;font-family:inherit">🎓 Learner IDs</button>
+      <button type="button" id="idTabStaff" onclick="switchIdCardType('staff')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">🧑‍💼 Staff IDs</button>
     </div>
-  </div>
 
-  <div id="idcardsContainer" class="idcard-wrap"></div>
-</div>
-
-<!-- PROMOTE, TIMETABLE, PROGRAM, NOTICES, CHAT (unchanged) -->
-
-<!-- SETTINGS -->
-<div id="tabSettings" class="form-section">
-  <h2 class="section-title"><i class="fas fa-cog" style="color:var(--primary)"></i> Settings</h2>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🏫 School Details</h4>
-    <div class="form-row-2">
-      <div class="form-group"><label>School Name</label><input type="text" id="settingsSchoolName" /></div>
-      <div class="form-group"><label>School Code / Registration No.</label><input type="text" id="settingsSchoolCode" placeholder="e.g. SMB" maxlength="10" style="text-transform:uppercase" />
-        <div style="font-size:11px;color:var(--text-3);margin-top:3px">Used in student/staff IDs (e.g. SMB/001/2026)</div></div>
-      <div class="form-group"><label>Motto</label><input type="text" id="settingsSchoolMotto" /></div>
-      <div class="form-group"><label>Address</label><input type="text" id="settingsSchoolAddress" /></div>
-      <div class="form-group"><label>Phone</label><input type="text" id="settingsSchoolPhone" /></div>
-      <div class="form-group"><label>Email</label><input type="email" id="settingsSchoolEmail" /></div>
-      <div class="form-group"><label>Website</label><input type="text" id="settingsSchoolWebsite" /></div>
-      <div class="form-group"><label>Term</label><select id="settingsTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III">Term III</option></select></div>
-      <div class="form-group"><label>Year</label><select id="settingsYear"><option>2025</option><option>2026</option><option>2027</option></select></div>
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🖼️ School Badge</h4>
-    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-      <div id="settingsBadgePreview" style="width:80px;height:80px;border:2px dashed var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2)"><span style="font-size:11px;color:#999">Upload</span></div>
-      <input type="file" id="settingsBadgeUpload" accept="image/*" style="flex:1;padding:10px;min-width:200px" />
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">✍️ Head Teacher's Signature</h4>
-    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-      <div id="signaturePreview" style="width:150px;height:60px;border:2px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2)"><span style="font-size:11px;color:#999">Upload</span></div>
-      <input type="file" id="signatureUpload" accept="image/*" style="flex:1;padding:10px;min-width:200px" />
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">✍️ Class Teacher Signatures</h4>
-    <div id="classTeacherSignatures" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md)"></div>
-  </div>
-
-  <!-- GOOGLE SHEET LINKS REMOVED -->
-
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">💰 Fees</h4>
-    <div class="form-row-2">
-      <div class="form-group"><label>Expected Fees This Term</label><input type="number" id="settingsExpectedFee" min="0" step="100000" /></div>
-      <div class="form-group"><label>Currency</label><input type="text" id="settingsCurrency" value="UGX" disabled /></div>
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📅 Term Calendar</h4>
-    <div class="form-row-2">
-      <div class="form-group"><label>Term Start</label><input type="date" id="termStartDate" /></div>
-      <div class="form-group"><label>Term End</label><input type="date" id="termEndDate" /></div>
-      <div class="form-group"><label>Next Term Start</label><input type="date" id="nextTermStart" /></div>
-      <div class="form-group"><label>Next Term End</label><input type="date" id="nextTermEnd" /></div>
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📊 Grade Thresholds</h4>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md)">
-      <div style="text-align:center"><label style="font-size:11px">O-A</label><input type="number" id="gradeA" value="80" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">O-B</label><input type="number" id="gradeB" value="70" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">O-C</label><input type="number" id="gradeC" value="50" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">O-D</label><input type="number" id="gradeD" value="40" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">O-E</label><input type="number" id="gradeE" value="0" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">A-A</label><input type="number" id="gradeAALevel" value="80" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">A-B</label><input type="number" id="gradeBALevel" value="70" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">A-C</label><input type="number" id="gradeCALevel" value="50" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">A-D</label><input type="number" id="gradeDALevel" value="35" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-      <div style="text-align:center"><label style="font-size:11px">A-E</label><input type="number" id="gradeEALevel" value="0" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
-    </div>
-  </div>
-  <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🏅 Class Position on Reports</h4>
-    <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md);margin-bottom:14px">
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="settingsShowPosition" /> Show student's position in class on report cards (e.g. 3rd out of 45)</label>
-    </div>
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📋 Attendance on Reports</h4>
-    <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md);margin-bottom:14px">
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:10px"><input type="checkbox" id="settingsShowDaysAttended" checked /> Show "Days Attended" on report cards</label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:10px"><input type="checkbox" id="settingsShowSubjectAttendance" /> Add per-subject attendance % column to report cards
-        <span title="Computed from timetable periods for the subject × days present" style="cursor:help;color:var(--text-3)">ⓘ</span></label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="settingsAttendanceCol" checked /> Show overall attendance summary row on reports</label>
-    </div>
-    <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📝 Exams Included in Reports (O-Level)</h4>
-    <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md)">
-      <p style="font-size:12px;color:var(--text-2);margin-bottom:10px">Tick which assessments should appear on O-Level report cards. All ticked AOIs are packed into ONE AOI cell; their average is added to the EOT mark to give the subject TOTAL (no percentages).</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI1" checked /> Include AOI 1</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI2" checked /> Include AOI 2</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI3" checked /> Include AOI 3</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI4" checked /> Include AOI 4</label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeEOT" checked /> Include EOT</label>
+    <div id="idcardLearnerPanel">
+      <div class="form-row-2">
+        <div class="form-group"><label>Class *</label><select id="idLearnerClass" onchange="loadIdCardStudents()"><option value="">Select a Class</option></select></div>
+        <div class="form-group"><label>Search</label><input type="text" id="idLearnerSearch" placeholder="🔍 ID or name…" oninput="filterIdCardStudents()" /></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn btn-success btn-sm" onclick="selectAllIdStudents(true)">✅ Select All</button>
+        <button class="btn btn-secondary btn-sm" onclick="selectAllIdStudents(false)">✖️ Clear</button>
+      </div>
+      <div id="idLearnerList" style="max-height:240px;overflow-y:auto;background:var(--surface-2);border-radius:8px;padding:8px;margin-bottom:14px">
+        <p style="text-align:center;padding:20px;color:#999">Select a class to load learners.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn btn-primary" onclick="generateLearnerIdCards()">🪪 Generate Selected IDs</button>
+        <button class="btn btn-info" onclick="printIdCards()">🖨️ Print</button>
+        <button class="btn btn-success" onclick="downloadIdCardsPdf()">📥 Download PDF</button>
       </div>
     </div>
-  </div>
-  <!-- Report card design section preserved unchanged -->
-  <!-- Class Google Sheets section REMOVED -->
-  <!-- Google Drive section REMOVED -->
-</div>
 
-<div class="footer">
-  <p style="color:var(--text-3);font-size:12px">EduTrack Pro · Secondary Admin Panel</p>
-</div>
+    <div id="idcardStaffPanel" style="display:none">
+      <div class="form-group"><label>Staff Member *</label><select id="idStaffSelect" onchange="renderStaffIdCard()"><option value="">Select Staff</option></select></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn btn-primary" onclick="generateStaffIdCard()">🪪 Generate ID</button>
+        <button class="btn btn-info" onclick="printIdCards()">🖨️ Print</button>
+        <button class="btn btn-success" onclick="downloadIdCardsPdf()">📥 Download PDF</button>
+      </div>
+    </div>
+
+    <div id="idcardsContainer" class="idcard-wrap"></div>
+  </div>
+
+  <!-- ============================= SETTINGS ============================= -->
+  <div id="tabSettings" class="form-section">
+    <h2 class="section-title"><i class="fas fa-cog" style="color:var(--primary)"></i> Settings</h2>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🏫 School Details</h4>
+      <div class="form-row-2">
+        <div class="form-group"><label>School Name</label><input type="text" id="settingsSchoolName" /></div>
+        <div class="form-group">
+          <label>School Code / Registration No.</label>
+          <input type="text" id="settingsSchoolCode" placeholder="e.g. SMB" maxlength="10" style="text-transform:uppercase" />
+          <div style="font-size:11px;color:var(--text-3);margin-top:3px">Used in student/staff IDs (e.g. SMB/001/2026)</div>
+        </div>
+        <div class="form-group"><label>Motto</label><input type="text" id="settingsSchoolMotto" /></div>
+        <div class="form-group"><label>Address</label><input type="text" id="settingsSchoolAddress" /></div>
+        <div class="form-group"><label>Phone</label><input type="text" id="settingsSchoolPhone" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="settingsSchoolEmail" /></div>
+        <div class="form-group"><label>Website</label><input type="text" id="settingsSchoolWebsite" /></div>
+        <div class="form-group"><label>Term</label><select id="settingsTerm"><option value="I">Term I</option><option value="II">Term II</option><option value="III">Term III</option></select></div>
+        <div class="form-group"><label>Year</label><select id="settingsYear"><option>2025</option><option>2026</option><option>2027</option></select></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🖼️ School Badge</h4>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div id="settingsBadgePreview" style="width:80px;height:80px;border:2px dashed var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2)"><span style="font-size:11px;color:#999">Upload</span></div>
+        <input type="file" id="settingsBadgeUpload" accept="image/*" style="flex:1;padding:10px;min-width:200px" />
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">✍️ Head Teacher's Signature</h4>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div id="signaturePreview" style="width:150px;height:60px;border:2px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2)"><span style="font-size:11px;color:#999">Upload</span></div>
+        <input type="file" id="signatureUpload" accept="image/*" style="flex:1;padding:10px;min-width:200px" />
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">✍️ Class Teacher Signatures</h4>
+      <div id="classTeacherSignatures" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md)"></div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">💰 Fees</h4>
+      <div class="form-row-2">
+        <div class="form-group"><label>Expected Fees This Term</label><input type="number" id="settingsExpectedFee" min="0" step="100000" /></div>
+        <div class="form-group"><label>Currency</label><input type="text" id="settingsCurrency" value="UGX" disabled /></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📅 Term Calendar</h4>
+      <div class="form-row-2">
+        <div class="form-group"><label>Term Start</label><input type="date" id="termStartDate" /></div>
+        <div class="form-group"><label>Term End</label><input type="date" id="termEndDate" /></div>
+        <div class="form-group"><label>Next Term Start</label><input type="date" id="nextTermStart" /></div>
+        <div class="form-group"><label>Next Term End</label><input type="date" id="nextTermEnd" /></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📊 Grade Thresholds</h4>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px;padding:14px;background:var(--surface-2);border-radius:var(--radius-md)">
+        <div style="text-align:center"><label style="font-size:11px">O-A</label><input type="number" id="gradeA" value="80" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">O-B</label><input type="number" id="gradeB" value="70" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">O-C</label><input type="number" id="gradeC" value="50" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">O-D</label><input type="number" id="gradeD" value="40" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">O-E</label><input type="number" id="gradeE" value="0" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">A-A</label><input type="number" id="gradeAALevel" value="80" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">A-B</label><input type="number" id="gradeBALevel" value="70" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">A-C</label><input type="number" id="gradeCALevel" value="50" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">A-D</label><input type="number" id="gradeDALevel" value="35" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+        <div style="text-align:center"><label style="font-size:11px">A-E</label><input type="number" id="gradeEALevel" value="0" style="width:100%;padding:8px;border:2px solid var(--border);border-radius:6px" /></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">🏅 Class Position on Reports</h4>
+      <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md);margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+          <input type="checkbox" id="settingsShowPosition" /> Show student's position in class on report cards
+        </label>
+      </div>
+
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📋 Attendance on Reports</h4>
+      <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md);margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:10px">
+          <input type="checkbox" id="settingsShowDaysAttended" checked /> Show "Days Attended" on report cards
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:10px">
+          <input type="checkbox" id="settingsShowSubjectAttendance" /> Add per-subject attendance % column to report cards
+          <span title="Computed from timetable periods for the subject × days present" style="cursor:help;color:var(--text-3)">ⓘ</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+          <input type="checkbox" id="settingsAttendanceCol" checked /> Show overall attendance summary row on reports
+        </label>
+      </div>
+
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:10px">📝 Exams Included in Reports (O-Level)</h4>
+      <div style="padding:14px;background:var(--surface-2);border-radius:var(--radius-md)">
+        <p style="font-size:12px;color:var(--text-2);margin-bottom:10px">Tick which assessments should appear on O-Level report cards. All ticked AOIs are packed into ONE AOI cell; their average is added to the EOT mark to give the subject TOTAL.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI1" checked /> Include AOI 1</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI2" checked /> Include AOI 2</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI3" checked /> Include AOI 3</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeAOI4" checked /> Include AOI 4</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><input type="checkbox" id="examIncludeEOT" checked /> Include EOT</label>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px" id="rptTplSection">
+      <h4 style="color:var(--primary);font-size:14px;margin-bottom:6px">🎨 Report Card Design</h4>
+      <p style="font-size:12px;color:var(--text-2);margin-bottom:10px">Pick how full report cards look. Your choice is saved straight away and used on Reports → Full Report Cards and in the downloaded PDFs.</p>
+      <div style="background:var(--surface-2);padding:14px;border-radius:var(--radius-md)">
+        <div class="rpt-tpl-grid">
+          <label class="rpt-tpl-card" data-tpl="classic">
+            <input type="radio" name="rptTpl" value="classic" onchange="onReportTplChange()" />
+            <div class="rpt-thumb classic">
+              <div class="hdr"><div class="badge"></div><div style="flex:1"><div class="ln" style="background:#c1121f;width:70%;margin:0 auto 3px"></div><div class="ln" style="width:50%;margin:0 auto"></div></div></div>
+              <div class="bar"></div>
+              <div class="hdr"><div class="ph">PHOTO</div><div style="flex:1"><div class="ln" style="margin-bottom:3px"></div><div class="ln" style="width:70%"></div></div></div>
+              <div class="grid"></div>
+              <div class="ln"></div>
+              <div class="hdr" style="justify-content:flex-end"><div class="qr"></div></div>
+            </div>
+            <div class="rpt-tpl-name">Classic (current design)</div>
+            <div class="rpt-tpl-desc">Red header, AOI, EOT, Total, Grade, Achievement, comments, grading scale, fees balance, photo and QR code.</div>
+          </label>
+          <label class="rpt-tpl-card" data-tpl="competency">
+            <input type="radio" name="rptTpl" value="competency" onchange="onReportTplChange()" />
+            <div class="rpt-thumb competency">
+              <div class="hdr"><div class="badge"></div><div style="flex:1"><div class="ln" style="background:#222;width:80%;margin:0 auto 3px"></div><div class="ln" style="width:45%;margin:0 auto 3px"></div><div class="ln" style="background:#555;width:55%;margin:0 auto"></div></div><div class="ph">PHOTO</div></div>
+              <div class="ln" style="width:90%"></div>
+              <div class="grid" style="background-color:transparent"></div>
+              <div class="ln" style="width:80%"></div>
+              <div class="hdr"><div class="ln" style="flex:1"></div><div class="qr"></div></div>
+              <div class="grid" style="flex:0 0 22px"></div>
+            </div>
+            <div class="rpt-tpl-name">Competency report (AOI out of 20 and out of 3)</div>
+            <div class="rpt-tpl-desc">Like the paper sample: Av. AOI (20), Av. AOI (3), Descriptor, End of Term (80), Grade, teacher initials, grade and identifier tables, parent signature line, with learner photo and QR code.</div>
+          </label>
+        </div>
+
+        <div class="rpt-opts">
+          <label><input type="checkbox" id="rptShowPhoto" onchange="onReportTplChange()" /> Show learner photo</label>
+          <label><input type="checkbox" id="rptShowQR" onchange="onReportTplChange()" /> Show QR code (scan to verify)</label>
+          <label class="rpt-only-comp"><input type="checkbox" id="rptShowTotal" onchange="onReportTplChange()" /> Add a Total (100) column</label>
+          <label class="rpt-only-comp"><input type="checkbox" id="rptShowSummary" onchange="onReportTplChange()" /> Show overall result line (average, grade, identifier)</label>
+          <label class="rpt-only-comp"><input type="checkbox" id="rptShowParentAck" onchange="onReportTplChange()" /> Show parent's "received this report" line</label>
+          <label><input type="checkbox" id="rptShowGradeDesc" onchange="onReportTplChange()" /> Show grade descriptors (Achievement levels A–E)</label>
+          <label><input type="checkbox" id="rptShowResult" onchange="onReportTplChange()" /> Show UCE overall result (Result 1–4) with reason</label>
+          <label><input type="checkbox" id="rptShowResultDesc" onchange="onReportTplChange()" /> Show "Explanation of the result awarded" table</label>
+          <label><input type="checkbox" id="rptShowTheme" onchange="onReportTplChange()" /> Show school theme of the year</label>
+          <div class="form-group" style="margin:0"><label style="font-size:12px">School theme of the year</label><input type="text" id="rptTheme" placeholder="e.g. Excellence through hard work" onchange="onReportTplChange()" /></div>
+          <div class="form-group" style="margin:0"><label style="font-size:12px">Minimum subjects for Result 1</label><input type="number" min="1" max="20" id="rptMinSubjects" onchange="onReportTplChange()" /></div>
+          <div class="form-group" style="margin:0"><label style="font-size:12px">Money line on report</label><select id="rptFeeMode" onchange="onReportTplChange()"><option value="balance">Show fees balance</option><option value="contribution">Show parent's contribution balance</option><option value="none">Show neither</option></select></div>
+          <div class="form-group" style="margin:0"><label style="font-size:12px">Parent's contribution balance (amount / note)</label><input type="text" id="rptContribution" placeholder="e.g. UGX 50,000" onchange="onReportTplChange()" /></div>
+          <div class="form-group rpt-only-comp" style="margin:0"><label style="font-size:12px">Paper colour</label><select id="rptPaper" onchange="onReportTplChange()"><option value="white">White</option><option value="cream">Cream / yellow</option><option value="green">Light green</option><option value="blue">Light blue</option></select></div>
+          <div class="form-group rpt-only-comp" style="margin:0"><label style="font-size:12px">Report title</label><input type="text" id="rptTitle" onchange="onReportTplChange()" /></div>
+          <div class="form-group rpt-only-comp" style="margin:0"><label style="font-size:12px">Marks table heading</label><input type="text" id="rptTableTitle" onchange="onReportTplChange()" /></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn btn-info" onclick="previewReportTpl()">👁 Preview with a sample learner</button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('rptTplPreview').innerHTML=''">✖ Hide preview</button>
+        </div>
+        <div id="rptTplPreview" style="margin-top:12px;overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p style="color:var(--text-3);font-size:12px">EduTrack Pro · Secondary Admin Panel</p>
+    </div>
+  </div>
 </div>
 <script>
 /* ============================================================================
