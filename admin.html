@@ -5186,6 +5186,201 @@ document.addEventListener('DOMContentLoaded',async function(){
   });
 });
 window.addEventListener('beforeunload',function(){stopCamera();stopFaceRegCamera();stopQRScanner();if(chatPollInterval)clearInterval(chatPollInterval);});
+/* Attendance analysis. Load AFTER your other admin scripts.
+   Uses studentsDatabase, attendanceDatabase and your .ana-* CSS. */
+(() => {
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => new Date(s + 'T00:00:00');
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const toast = (m, t) => typeof showToast === 'function' ? showToast(m, t) : alert(m);
+const LOW = 80; // follow-up threshold (%)
+let report = null;
+
+function range() {
+  const type = $('attPeriod').value, ref = parse($('attRef').value || iso(new Date()));
+  if (type === 'week') { const mon = addDays(ref, -((ref.getDay() + 6) % 7)); return [iso(mon), iso(addDays(mon, 6))]; }
+  if (type === 'month') return [iso(new Date(ref.getFullYear(), ref.getMonth(), 1)), iso(new Date(ref.getFullYear(), ref.getMonth()+1, 0))];
+  if (type === 'term') { // CHANGE if your Settings store term dates elsewhere
+    const s = window.schoolSettings || {}; return [s.termStart || '', s.termEnd || ''];
+  }
+  return [$('attFrom').value, $('attTo').value];
+}
+
+// Latest record wins, so re-saving a register never double counts
+function records(from, to) {
+  const map = new Map();
+  attendanceDatabase.forEach(r => {
+    if (r.date >= from && r.date <= to) map.set([r.studentId, r.date, r.subject || ''].join('|'), r);
+  });
+  return [...map.values()];
+}
+
+function tally(pupils, recs, subject) {
+  const daily = subject === '';
+  const use = recs.filter(r => daily ? !r.subject : r.subject === subject);
+  const days = {}, byKey = {};
+  use.forEach(r => {
+    (days[r.className] ||= new Set()).add(r.date);
+    byKey[r.studentId + '|' + r.date] = r.status;
+  });
+  const out = [];
+  pupils.forEach(p => (days[p.className] || []).forEach(date => {
+    const status = byKey[p.studentId + '|' + date] || (daily ? 'absent' : null);
+    if (status) out.push({ p, date, status });
+  }));
+  return out;
+}
+
+function stats(items) {
+  const s = { present: 0, late: 0, absent: 0, leave: 0 };
+  items.forEach(i => { const k = i.status === 'excused' ? 'leave' : i.status; if (k in s) s[k]++; });
+  const total = s.present + s.late + s.absent;
+  s.rate = total ? (s.present + s.late) / total * 100 : null;
+  return s;
+}
+const pct = n => n === null ? '–' : n.toFixed(1) + '%';
+const group = (items, fn) => items.reduce((m, i) => ((m[fn(i)] ||= []).push(i), m), {});
+const row = (name, items) => { const s = stats(items); return [name, s.present, s.late, s.absent, s.leave, s.rate]; };
+const byRate = (a, b) => (a[5] ?? 101) - (b[5] ?? 101);
+
+function table(title, head, rows) {
+  return `<div class="ana-card"><h4>${esc(title)}</h4><div class="table-wrap"><table class="ana-table" style="width:100%">
+  <tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>
+  ${rows.map(r => { const rate = r[r.length-1];
+    return `<tr class="${rate === null ? '' : rate < LOW ? 'ana-poor' : rate >= 95 ? 'ana-best' : ''}">${r.map((c, i) => `<td>${i === r.length-1 ? pct(c) : esc(c)}</td>`).join('')}</tr>`; }).join('')}
+  </table></div></div>`;
+}
+
+window.attAnalyse = function () {
+  report = null; $('attXlsBtn').disabled = $('attPdfBtn').disabled = true;
+  const box = $('attResults'), [from, to] = range();
+  const fail = m => box.innerHTML = `<div class="ana-placeholder">${m}</div>`;
+  if (!from || !to || from > to) return fail('Set a valid date range (for Termly, check term dates in Settings).');
+  const scope = $('attScope').value, cls = $('attClass').value, pid = $('attPupil').value, subject = $('attSubject').value;
+  if (scope !== 'school' && !cls) return fail('Select a class.');
+  if (scope === 'pupil' && !pid) return fail('Select a pupil.');
+  const pupils = studentsDatabase.filter(s => scope === 'school' || (s.className === cls && (scope === 'class' || String(s.studentId) === pid)));
+  const recs = records(from, to);
+  const subjects = subject === '__all' ? [...new Set(recs.map(r => r.subject).filter(Boolean))] : [subject];
+  // Class-wide records are needed to know which days were marked
+  const items = subjects.flatMap(s => tally(pupils, recs, s).map(i => ({ ...i, subject: s })));
+  if (!items.length) return fail('No attendance marked for this selection.');
+
+  const all = stats(items);
+  const span = Math.round((parse(to) - parse(from)) / 864e5) + 1;
+  const pFrom = iso(addDays(parse(from), -span)), pTo = iso(addDays(parse(from), -1));
+  const prevRecs = records(pFrom, pTo);
+  const prev = stats(subjects.flatMap(s => tally(pupils, prevRecs, s))).rate;
+  const change = prev === null || all.rate === null ? 'No earlier data to compare'
+    : `${all.rate >= prev ? '▲' : '▼'} ${Math.abs(all.rate - prev).toFixed(1)} points vs previous ${span} days`;
+
+  const key = subject === '__all' ? i => i.subject : scope === 'school' ? i => i.p.className : scope === 'class' ? i => i.p.studentName + ' (' + i.p.studentId + ')' : i => i.date;
+  const label = subject === '__all' ? 'Subject' : scope === 'school' ? 'Class' : scope === 'class' ? 'Pupil' : 'Date';
+  const rows = Object.entries(group(items, key)).map(([k, v]) => row(k, v));
+  label === 'Date' ? rows.sort((a, b) => a[0].localeCompare(b[0])) : rows.sort(byRate);
+  const head = [label, 'Present', 'Late', 'Absent', 'Leave', 'Rate'];
+
+  const low = Object.values(group(items, i => i.p.studentId)).map(v => {
+    const s = stats(v); return [v[0].p.studentName, v[0].p.className, s.absent, s.late, s.rate];
+  }).filter(r => r[4] !== null && r[4] < LOW).sort((a, b) => a[4] - b[4]);
+
+  const weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const wd = group(items, i => weekdays[(parse(i.date).getDay() + 6) % 7]);
+  const trend = Object.entries(group(items, i => i.date)).sort();
+
+  box.innerHTML = `<div class="ana-headline">Attendance ${pct(all.rate)}<small>${from} to ${to}. ${change}.<br>
+    Present ${all.present}, late ${all.late}, absent ${all.absent}, leave ${all.leave}</small></div>
+    <div class="ana-card"><h4>Daily trend</h4><div style="display:flex;align-items:flex-end;gap:3px;height:110px;overflow-x:auto">
+    ${trend.map(([d, v]) => { const r = stats(v).rate; return `<div title="${esc(d)}: ${pct(r)}" style="flex:1 0 8px;height:${r || 1}%;background:${r < LOW ? '#c1121f' : 'var(--primary)'}"></div>`; }).join('')}
+    </div><div class="ana-sub">Tap and hold or hover a bar for its date. Red is below ${LOW}%.</div></div>
+    ${table('By ' + label.toLowerCase(), head, rows)}
+    ${low.length ? table(`Pupils below ${LOW}% (follow up)`, ['Pupil','Class','Absent','Late','Rate'], low) : ''}
+    ${table('By weekday', ['Day', ...head.slice(1)], weekdays.filter(d => wd[d]).map(d => row(d, wd[d])))}`;
+
+  report = { from, to, head, rows };
+  $('attXlsBtn').disabled = $('attPdfBtn').disabled = false;
+};
+
+window.attDownloadExcel = function () {
+  if (!report) return;
+  const data = [report.head, ...report.rows.map(r => [...r.slice(0, 5), pct(r[5])])];
+  const name = `attendance_${report.from}_${report.to}`;
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), 'Analysis');
+    return XLSX.writeFile(wb, name + '.xlsx');
+  }
+  const csv = data.map(r => r.map(c => `"${String(c).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  a.download = name + '.csv'; a.click();
+};
+
+window.attDownloadPdf = function () {
+  if (!report) return;
+  const w = window.open('', '_blank');
+  if (!w) return toast('Allow pop-ups to print the report', 'error');
+  w.document.write(`<title>Attendance report</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px;font-size:12px}</style>${$('attResults').innerHTML}`);
+  w.document.close(); w.focus(); w.print();
+};
+
+function fillClasses() {
+  const sel = $('attClass'), old = sel.value;
+  sel.innerHTML = '<option value="">Select a Class</option>' + [...new Set(studentsDatabase.map(s => s.className))].sort().map(c => `<option>${esc(c)}</option>`).join('');
+  sel.value = old;
+  const subs = [...new Set(attendanceDatabase.map(r => r.subject).filter(Boolean))].sort(), s = $('attSubject'), cur = s.value;
+  s.innerHTML = '<option value="">Daily register (whole day)</option><option value="__all">Compare subjects (lesson registers)</option>' + subs.map(x => `<option>${esc(x)}</option>`).join('');
+  s.value = cur;
+}
+window.attClassChanged = function () {
+  $('attPupil').innerHTML = '<option value="">Select a pupil</option>' + studentsDatabase.filter(s => s.className === $('attClass').value)
+    .map(s => `<option value="${esc(s.studentId)}">${esc(s.studentName)}</option>`).join('');
+};
+window.attScopeChanged = function () {
+  const v = $('attScope').value; fillClasses(); attClassChanged();
+  $('attClassWrap').style.display = v === 'school' ? 'none' : '';
+  $('attPupilWrap').style.display = v === 'pupil' ? '' : 'none';
+};
+window.attPeriodChanged = function () {
+  const t = $('attPeriod').value;
+  $('attCustomWrap').style.display = t === 'custom' ? '' : 'none';
+  $('attRefWrap').style.display = t === 'week' || t === 'month' ? '' : 'none';
+  const [f, to] = range();
+  $('attRangeLabel').textContent = f && to ? `Showing ${f} to ${to}` : 'Choose dates';
+};
+
+// Fix: save every pupil, including those unticked as absent or on leave
+window.saveManualAttendance = function () {
+  const val = id => $(id).value;
+  const className = val('manualAttClassSelect'), date = val('manualAttDate'), subject = val('manualAttSubject');
+  if (!className || !date) return toast('Select a class and date', 'error');
+  let n = 0;
+  document.querySelectorAll('#manualAttGrid input[type="checkbox"]').forEach(cb => {
+    const studentId = cb.id.replace('manual_att_', '');
+    let status = $('manual_status_' + studentId).value;
+    if (!cb.checked && (status === 'present' || status === 'late')) status = 'absent';
+    const rec = { studentId, status, date, term: val('manualAttTerm'), year: val('manualAttYear'), subject, className, timestamp: new Date().toISOString() };
+    const i = attendanceDatabase.findIndex(r => r.studentId === studentId && r.date === date && (r.subject || '') === subject);
+    i < 0 ? attendanceDatabase.push(rec) : attendanceDatabase[i] = rec;
+    n++;
+  });
+  if (typeof saveAttendanceToStorage === 'function') saveAttendanceToStorage();
+  toast(`✅ Attendance saved for ${n} pupils`, 'success');
+  loadManualAttendanceStudents();
+};
+
+function init() {
+  if (!$('tabAttAnalysis')) return;
+  $('attRef').value ||= iso(new Date());
+  fillClasses(); attPeriodChanged();
+  // Refresh lists in case data loads after the page does
+  $('attClass').addEventListener('focus', fillClasses);
+  $('attSubject').addEventListener('focus', fillClasses);
+}
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
 </script>
 </body>
 </html>
