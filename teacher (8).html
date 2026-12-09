@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f0c29" />
+<title>👩‍🏫 Teacher — EduTrack Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg1:#0f0c29;--bg2:#302b63;--bg3:#24243e;
+  --primary:#302b63;--accent:#fcdc04;
+  --student:#004085;--student-dark:#002855;--student-light:#cce5ff;
+  --success:#1a8a4a;--success-dark:#2d6a4f;--danger:#c1121f;--danger-dark:#780000;
+  --warning:#e85d04;--warning-dark:#dc2f02;--info:#0069d9;--info-dark:#004085;
+  --surface:#fff;--surface-2:#f8f9fa;--surface-3:#f0f7ff;
+  --text:#1a1a2e;--text-2:#555;--text-3:#888;--border:#e0e0e0;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.06);--shadow-md:0 4px 15px rgba(0,0,0,.08);--shadow-lg:0 10px 30px rgba(0,0,0,.15);
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));min-height:100vh;padding:10px;color:var(--text)}
+@media(min-width:768px){body{padding:20px}}
+
+.navbar{background:rgba(255,255,255,.98);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:var(--shadow-md);position:sticky;top:0;z-index:1000;border-bottom:3px solid var(--student)}
+.navbar-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;color:var(--student);text-decoration:none;font-family:Georgia,serif}
+.navbar-brand .brand-badge{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--student);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.navbar-brand .brand-badge img{width:100%;height:100%;object-fit:contain}
+.navbar-brand .brand-badge .placeholder{font-size:20px}
+.navbar-brand .brand-text{display:flex;flex-direction:column;line-height:1.15}
+.navbar-brand .brand-school{font-size:15px;color:var(--student);font-weight:700}
+.navbar-brand .brand-sub{font-size:10px;color:var(--text-3);font-weight:500}
+.navbar-toggle{display:none;background:none;border:none;font-size:22px;color:var(--student);cursor:pointer;padding:6px}
+@media(max-width:900px){.navbar-toggle{display:block}}
+.navbar-menu{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+@media(max-width:900px){
+  .navbar-menu{display:none;width:100%;flex-direction:column;align-items:stretch;padding:10px 0;border-top:1px solid var(--border);margin-top:10px;max-height:70vh;overflow-y:auto}
+  .navbar-menu.open{display:flex}
+}
+.nav-link{padding:9px 13px;border-radius:10px;color:#666;font-weight:600;font-size:13px;cursor:pointer;background:none;border:none;display:flex;align-items:center;gap:6px;white-space:nowrap;text-align:left}
+.nav-link:hover{background:rgba(0,64,133,.08);color:var(--student)}
+.nav-link.active{background:linear-gradient(135deg,var(--student-dark),var(--student));color:#fff}
+.nav-user{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:20px;background:var(--student-light);border:1px solid var(--student)}
+.nav-user .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--student);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;overflow:hidden}
+.nav-user .user-info{font-size:11px;line-height:1.2}
+.nav-user .user-info .user-name{font-weight:600}
+.nav-user .user-info .user-role{font-size:9px;color:var(--text-3)}
+
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:6px 0;z-index:900;box-shadow:0 -4px 15px rgba(0,0,0,.08)}
+.bottom-nav .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border:none;background:none;font-size:10px;color:var(--text-3);cursor:pointer;font-weight:600}
+.bottom-nav .bn-item.active{color:var(--student)}
+.bottom-nav .bn-item i{font-size:18px}
+@media(max-width:900px){.bottom-nav{display:flex}body{padding-bottom:70px}}
+
+.container{max-width:1400px;margin:0 auto;background:rgba(255,255,255,.97);border-radius:0 0 var(--radius-lg) var(--radius-lg);padding:18px 15px 24px;box-shadow:0 20px 60px rgba(0,0,0,.4);min-height:80vh;position:relative}
+@media(min-width:768px){.container{padding:22px 28px 32px}}
+.container::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#000 0%,#000 33%,var(--accent) 33%,var(--accent) 66%,var(--student) 66%,var(--student) 100%)}
+
+.form-section{display:none;animation:fadeIn .25s ease;padding-top:8px}
+.form-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-size:20px;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.section-desc{color:var(--text-3);font-size:13px;margin-bottom:16px}
+
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:600;color:var(--text-2);font-size:13px;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:10px;font-size:15px;background:#fafafa;font-family:inherit;-webkit-appearance:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--student);outline:none;box-shadow:0 0 0 3px rgba(0,64,133,.15);background:#fff}
+.form-group input:disabled{background:#f0f0f0;color:#333;font-weight:600}
+.form-row{display:grid;grid-template-columns:1fr;gap:12px}
+.form-row-2{display:grid;grid-template-columns:1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.form-row,.form-row-2{grid-template-columns:1fr 1fr}.form-row-3{grid-template-columns:1fr 1fr 1fr}}
+
+.btn{padding:14px 22px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--student-dark),var(--student));color:#fff}
+.btn-success{background:linear-gradient(135deg,var(--success),var(--success-dark));color:#fff}
+.btn-danger{background:linear-gradient(135deg,var(--danger),var(--danger-dark));color:#fff}
+.btn-warning{background:linear-gradient(135deg,var(--warning),var(--warning-dark));color:#fff}
+.btn-info{background:linear-gradient(135deg,var(--info),var(--info-dark));color:#fff}
+.btn-secondary{background:#e2e8f0;color:#333}
+.btn-sm{padding:8px 14px;font-size:12px;min-height:36px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:#fff;border-radius:var(--radius-md);padding:14px;box-shadow:var(--shadow-sm);border:1px solid var(--border);position:relative;overflow:hidden;text-align:center;transition:.2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--student)}
+.stat-card.success::before{background:var(--success)}
+.stat-card.danger::before{background:var(--danger)}
+.stat-card.warning::before{background:var(--warning)}
+.stat-card.info::before{background:var(--info)}
+.stat-card .stat-icon{font-size:22px}
+.stat-card .stat-number{font-size:20px;font-weight:700;color:var(--text);margin:4px 0;line-height:1.2;word-break:break-word}
+.stat-card .stat-label{font-size:11px;color:var(--text-3);text-transform:uppercase;font-weight:600}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-md);background:#fff;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin:10px 0}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+table.data-table th{background:linear-gradient(135deg,var(--student-dark),var(--student));color:#fff;padding:10px 8px;text-align:left;font-size:11px;text-transform:uppercase}
+table.data-table td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.data-table tr:hover td{background:var(--surface-2)}
+
+.score-table{width:100%;border-collapse:collapse;margin:10px 0;border-radius:10px;overflow:hidden;font-size:13px}
+.score-table th{background:linear-gradient(135deg,var(--student-dark),var(--student));color:#fff;padding:12px 10px;text-align:left;font-size:12px}
+.score-table td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.score-table input{width:100%;padding:8px 10px;border:2px solid #ddd;border-radius:6px;font-size:14px;background:#fafafa;font-family:inherit}
+.score-table input:focus{border-color:var(--student);outline:none}
+
+.info-box{background:var(--surface-3);border-left:4px solid var(--student);padding:12px 15px;border-radius:8px;margin:12px 0}
+.info-box .info-title{font-weight:700;color:var(--student);font-size:13px;margin-bottom:3px}
+.info-box .info-text{color:var(--text-2);font-size:12px;line-height:1.5}
+
+.chart-container{background:#fff;border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);border:1px solid var(--border);margin:14px 0}
+.chart-container h4{font-size:14px;color:var(--student);margin-bottom:10px}
+.chart-container canvas{max-height:280px;max-width:100%}
+
+.toast-notification{position:fixed;top:16px;right:16px;left:16px;padding:14px 18px;border-radius:12px;color:#fff;font-weight:600;z-index:99999;opacity:0;transform:translateY(-20px);transition:all .3s;font-size:14px;box-shadow:var(--shadow-lg);text-align:center;max-width:400px}
+@media(min-width:640px){.toast-notification{left:auto;transform:translateX(120%)}}
+.toast-notification.show{opacity:1;transform:translateY(0)}
+@media(min-width:640px){.toast-notification.show{transform:translateX(0)}}
+.toast-notification.success{background:linear-gradient(135deg,var(--success),var(--success-dark))}
+.toast-notification.error{background:linear-gradient(135deg,var(--danger),var(--danger-dark))}
+.toast-notification.info{background:linear-gradient(135deg,var(--student-dark),var(--student))}
+.toast-notification.warning{background:linear-gradient(135deg,var(--warning),var(--warning-dark))}
+
+/* Attendance & QR */
+.attendance-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:15px 0;max-height:500px;overflow-y:auto;padding:5px}
+.attendance-check-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border);flex-wrap:wrap}
+.attendance-check-item input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:var(--success-dark)}
+.attendance-check-item label{font-size:13px;font-weight:500;cursor:pointer;flex:1;min-width:100px}
+.attendance-check-item select{padding:4px;border-radius:6px;border:1px solid var(--border);font-size:12px}
+.qr-scanner-container{position:relative;overflow:hidden;background:#1a1a2e;border-radius:16px;padding:0;margin:15px 0;max-width:520px;margin-left:auto;margin-right:auto}
+.qr-scanner-container video{width:100%;display:block;border-radius:12px;background:#000;object-fit:cover;min-height:280px}
+.qr-scan-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:3px solid #00ff88;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,0.3)}
+.qr-result{background:#d4edda;border:2px solid #2d6a4f;border-radius:12px;padding:16px;margin:15px 0;display:none}
+.qr-result.active{display:block}
+.qr-result .qr-student-name{font-size:18px;font-weight:700;color:#155724}
+
+/* Chat */
+.chat-container{display:grid;grid-template-columns:1fr;height:auto;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:#fff}
+@media(min-width:768px){.chat-container{grid-template-columns:280px 1fr;height:520px}}
+.chat-sidebar{background:var(--surface-2);border-right:1px solid var(--border);overflow-y:auto;padding:10px;max-height:200px}
+@media(min-width:768px){.chat-sidebar{max-height:none}}
+.chat-sidebar .chat-user{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.chat-sidebar .chat-user:hover{background:#e8f0fe}
+.chat-sidebar .chat-user .avatar{width:36px;height:36px;border-radius:50%;background:var(--student);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.chat-messages{display:flex;flex-direction:column;height:100%;min-height:340px}
+.chat-messages .chat-header{padding:12px 15px;border-bottom:1px solid var(--border);font-weight:700;color:var(--student);background:var(--surface-2)}
+.chat-messages .messages-area{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:8px}
+.chat-messages .message{max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;word-wrap:break-word}
+.chat-messages .message.sent{align-self:flex-end;background:var(--student);color:#fff;border-bottom-right-radius:4px}
+.chat-messages .message.received{align-self:flex-start;background:#f0f2f5;color:#333;border-bottom-left-radius:4px}
+.chat-input-area{display:flex;gap:10px;padding:10px 15px;border-top:1px solid var(--border);background:var(--surface-2)}
+.chat-input-area input{flex:1;padding:10px 15px;border:2px solid var(--border);border-radius:20px;font-size:14px;outline:none;font-family:inherit}
+
+/* AOI tick grid */
+.aoi-tick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;padding:10px;background:#fff;border:1px dashed var(--student);border-radius:10px}
+.aoi-tick-grid label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-2);padding:6px 4px}
+.aoi-tick-grid input[type="checkbox"]{width:18px;height:18px;accent-color:var(--student);cursor:pointer}
+/* Teacher photo additions preserve the existing theme. */
+.learner-photo{width:48px;height:56px;object-fit:cover;object-position:center 25%;display:block;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.learner-photo-placeholder{width:48px;height:56px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--text-3);font-size:10px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.score-photo-banner{position:sticky;top:var(--teacher-nav-height,100px);z-index:1001;display:flex;align-items:center;gap:12px;min-height:104px;padding:8px 14px;background:var(--surface);border:2px solid var(--student);box-shadow:var(--shadow-sm);pointer-events:none;margin:10px 0}
+.score-photo-banner[hidden]{display:none}
+.score-photo-banner .learner-photo,.score-photo-banner .learner-photo-placeholder{width:66px;height:82px}
+.score-table input{min-width:100px;min-height:48px;font-size:16px}
+.score-table td{vertical-align:middle}
+.teacher-export-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+/* Deep subject analysis */
+.sa-heading{font-size:17px;color:var(--student);margin:16px 0 4px}
+.sa-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0}
+@media(min-width:900px){.sa-grid{grid-template-columns:1fr 1fr}.sa-wide{grid-column:1/-1}}
+.sa-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:14px;margin:14px 0;min-width:0}
+.sa-grid>.sa-card{margin:0}
+.sa-card h4{font-size:14px;color:var(--student);margin-bottom:8px}
+.sa-chart-box{position:relative;height:260px}
+.sa-wide .sa-chart-box{height:300px}
+.sa-chart-box canvas{max-height:none!important}
+.sa-insights{margin:6px 0 0 18px;font-size:13px;line-height:1.6;color:var(--text-2)}
+.sa-grade{display:inline-block;min-width:24px;padding:2px 6px;border-radius:6px;color:#fff;font-weight:700;text-align:center;font-size:12px}
+.sa-muted{font-size:12px;color:var(--text-3)}
+.mm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:14px;margin:14px 0}
+.mm-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+.mm-head h4{color:var(--student);font-size:15px;margin:0}
+.mm-posted{font-size:12px;color:var(--text-2)}
+.mm-badge{background:#fde8e8;color:var(--danger);font-weight:700;font-size:12px;border-radius:20px;padding:3px 10px}
+.mm-badge.ok{background:#d4edda;color:#155724}
+.mm-tag{display:inline-block;background:#fde8e8;color:var(--danger);border:1px solid #f5c2c2;font-size:11px;font-weight:700;border-radius:12px;padding:1px 8px;margin:1px 2px;white-space:nowrap}
+.mm-have{color:var(--text-3);font-size:12px;text-align:center}
+.mm-maxrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:6px}
+.mm-maxrow .form-group{margin:0;min-width:110px;flex:0 1 140px}
+.mm-summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mm-summary span{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600}
+.mm-summary span.bad{color:var(--danger)}
+.score-table td input[data-mm-key]{min-width:72px}
+.sa-empty{text-align:center;color:var(--text-3);padding:30px;background:var(--surface-2);border-radius:var(--radius-md);margin:14px 0}
+.sa-error{color:var(--danger)}
+table.data-table.sa-table td{vertical-align:middle}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<nav class="navbar">
+  <a href="teacher.html" class="navbar-brand">
+    <div class="brand-badge" id="navBadge">
+      <span class="placeholder">🏫</span>
+    </div>
+    <div class="brand-text">
+      <span class="brand-school" id="navSchoolName">EduTrack Teacher</span>
+      <span class="brand-sub">Teacher Portal</span>
+    </div>
+  </a>
+  <button class="navbar-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+  <div class="navbar-menu" id="navbarMenu">
+    <button class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fas fa-home"></i> Dashboard</button>
+    <button class="nav-link" data-tab="attendance" onclick="switchTab('attendance')"><i class="fas fa-check-circle"></i> Attendance</button>
+    <button class="nav-link" data-tab="classes" onclick="switchTab('classes')"><i class="fas fa-chalkboard"></i> My Classes</button>
+    <button class="nav-link" data-tab="submitresults" onclick="switchTab('submitresults')"><i class="fas fa-upload"></i> Submit Results</button>
+    <button class="nav-link" data-tab="missingmarks" onclick="switchTab('missingmarks')"><i class="fas fa-tasks"></i> Missing Marks</button>
+    <button class="nav-link" data-tab="analysis" onclick="switchTab('analysis')"><i class="fas fa-chart-line"></i> Subject Analysis</button>
+    <button class="nav-link" data-tab="students" onclick="switchTab('students')"><i class="fas fa-user-graduate"></i> Students</button>
+    <button class="nav-link" data-tab="timetable" onclick="switchTab('timetable')"><i class="fas fa-calendar-alt"></i> Timetable</button>
+    <button class="nav-link" data-tab="program" onclick="switchTab('program')"><i class="fas fa-list-alt"></i> Term Program</button>
+    <button class="nav-link" data-tab="notices" onclick="switchTab('notices')"><i class="fas fa-bullhorn"></i> Notices</button>
+    <button class="nav-link" data-tab="chat" onclick="switchTab('chat')"><i class="fas fa-comment-dots"></i> Chat</button>
+    <button class="nav-link" data-tab="profile" onclick="switchTab('profile')"><i class="fas fa-user"></i> Profile</button>
+    <div class="nav-user">
+      <div class="user-avatar" id="navUserAvatar">T</div>
+      <div class="user-info">
+        <div class="user-name" id="navUserName">Loading…</div>
+        <div class="user-role" id="navUserRole">Teacher</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="appLogout()" style="padding:8px 14px;font-size:12px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</nav>
+
+<div class="bottom-nav" id="bottomNav">
+  <button class="bn-item active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fas fa-home"></i><span>Home</span></button>
+  <button class="bn-item" data-tab="attendance" onclick="switchTab('attendance')"><i class="fas fa-check-circle"></i><span>Attend</span></button>
+  <button class="bn-item" data-tab="submitresults" onclick="switchTab('submitresults')"><i class="fas fa-upload"></i><span>Results</span></button>
+  <button class="bn-item" data-tab="students" onclick="switchTab('students')"><i class="fas fa-user-graduate"></i><span>Students</span></button>
+  <button class="bn-item" data-tab="profile" onclick="switchTab('profile')"><i class="fas fa-user"></i><span>Profile</span></button>
+</div>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <div id="tabDashboard" class="form-section active">
+    <h2 class="section-title"><i class="fas fa-home" style="color:var(--student)"></i> Welcome, <span id="dashTeacherName">Teacher</span></h2>
+    <p class="section-desc" id="dashSubtitle">Your teaching overview.</p>
+    <div class="info-box" id="teacherInfoBox"></div>
+    <div class="stats-grid" style="margin-bottom:10px">
+      <div class="stat-card success"><div class="stat-icon">💰</div><div class="stat-number" id="dsSalary" style="font-size:16px;word-break:break-all;">UGX 0</div><div class="stat-label">Monthly Salary</div></div>
+      <div class="stat-card warning" style="grid-column:span 2;"><div class="stat-icon">🎯</div><div class="stat-number" id="dsOtherRoles" style="font-size:14px;word-break:break-word;line-height:1.4;">None</div><div class="stat-label">Other Assignments</div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-number" id="dsMyClasses">0</div><div class="stat-label">My Classes</div></div>
+      <div class="stat-card info"><div class="stat-icon">📖</div><div class="stat-number" id="dsMySubjects">0</div><div class="stat-label">Subjects</div></div>
+      <div class="stat-card success"><div class="stat-icon">👨‍🎓</div><div class="stat-number" id="dsMyStudents">0</div><div class="stat-label">Students</div></div>
+      <div class="stat-card warning"><div class="stat-icon">📝</div><div class="stat-number" id="dsAssignments">0</div><div class="stat-label">Assignments</div></div>
+    </div>
+    <div class="stat-card info" style="margin-bottom:14px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--student);">📊 Class Attendance Summary</div>
+          <div style="font-size:12px; color:var(--text-3);">Percentage of students present today across your classes.</div>
+        </div>
+        <div style="font-size:28px; font-weight:700; color:var(--success);" id="dsAttendancePct">0%</div>
+      </div>
+    </div>
+
+    <!-- Subject performance comparison — per class -->
+    <div class="chart-container">
+      <h4 id="perfChartTitle">📈 Subject Performance Comparison</h4>
+      <div class="form-row-2" style="margin-bottom:10px">
+        <div class="form-group" style="margin:0">
+          <label style="font-size:12px">Class (for comparison)</label>
+          <select id="perfClassSelect" onchange="loadPerformanceData()"></select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label style="font-size:12px">Your Subject (highlight)</label>
+          <select id="perfSubjectSelect" onchange="loadPerformanceData()"></select>
+        </div>
+      </div>
+      <canvas id="performanceChart"></canvas>
+      <p style="font-size:11px;color:var(--text-3);margin-top:6px">Your selected subject is highlighted in blue. Other subjects from the same class are shown in grey.</p>
+      <button type="button" class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openSubjectAnalysis()"><i class="fas fa-microscope"></i> Open deep subject analysis</button>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:12px">
+      <div class="stat-card" style="text-align:left;background:#fff5f5;border-color:#f5c6cb">
+        <div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:6px">🔻 Weak Learners <span style="font-weight:400;font-size:11px;color:var(--text-3)" id="weakSource"></span></div>
+        <div id="weakLearnersList" style="font-size:12px;line-height:1.6">Loading…</div>
+      </div>
+      <div class="stat-card" style="text-align:left;background:#f0fff4;border-color:#c3e6cb">
+        <div style="font-size:13px;font-weight:700;color:var(--success);margin-bottom:6px">🏆 Strong Learners <span style="font-weight:400;font-size:11px;color:var(--text-3)" id="strongSource"></span></div>
+        <div id="strongLearnersList" style="font-size:12px;line-height:1.6">Loading…</div>
+      </div>
+    </div>
+    <h4 style="margin:14px 0 8px;color:var(--student);font-size:14px">📚 My Assigned Classes</h4>
+    <div id="dashClassesList"></div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div id="tabAttendance" class="form-section">
+    <h2 class="section-title"><i class="fas fa-check-circle" style="color:var(--student)"></i> Take Attendance</h2>
+    <p class="section-desc">Mark attendance using QR scan or manual checkboxes.</p>
+
+    <div class="info-box" id="gpsStatus">
+      <div class="info-title">📍 GPS Location</div>
+      <div class="info-text" id="gpsText">Acquiring location…</div>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
+      <button type="button" id="attSubManual" onclick="switchAttendanceMode('manual')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--student-dark),var(--student));color:#fff;font-family:inherit">☑️ Manual</button>
+      <button type="button" id="attSubQR" onclick="switchAttendanceMode('qr')" style="flex:1;padding:11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📱 QR Code</button>
+    </div>
+
+    <!-- MANUAL -->
+    <div id="attModeManual">
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>Class *</label>
+          <select id="manualAttClassSelect" onchange="loadManualAttendanceStudents()">
+            <option value="">Select a Class</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Date</label><input type="date" id="manualAttDate" /></div>
+        <div class="form-group"><label>Term / Year</label>
+          <div style="display:flex;gap:8px">
+            <select id="manualAttTerm" style="flex:1"><option value="I">Term I</option><option value="II">Term II</option><option value="III" selected>Term III</option></select>
+            <select id="manualAttYear" style="flex:1"><option>2025</option><option selected>2026</option><option>2027</option></select>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;padding:12px;background:var(--surface-2);border-radius:10px">
+        <button class="btn btn-success btn-sm" onclick="markAllManual('present')">✅ All Present</button>
+        <button class="btn btn-danger btn-sm" onclick="markAllManual('absent')">❌ All Absent</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetManualAttendance()">🔄 Reset</button>
+        <input type="text" id="manualAttSearch" placeholder="🔍 Search…" onkeyup="filterManualAttendance()" style="flex:1;min-width:200px;padding:10px;border:2px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px" />
+      </div>
+      <div id="manualAttGrid" class="attendance-check-grid"><p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Select a class.</p></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="btn btn-primary" id="manualAttSaveBtn" onclick="saveManualAttendance()">💾 Save Attendance</button>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div id="attModeQR" style="display:none">
+      <div class="form-group">
+        <label>Class *</label>
+        <select id="qrAttClassSelect" onchange="loadQRClassStudents()">
+          <option value="">Select a Class</option>
+        </select>
+      </div>
+      <div class="qr-scanner-container" id="qrScannerContainer">
+        <video id="qrVideo" autoplay playsinline></video>
+        <div class="qr-scan-overlay"></div>
+      </div>
+      <div class="camera-controls" style="display:flex;gap:10px;justify-content:center;margin-top:10px">
+        <button id="qrToggleBtn" class="btn btn-info" onclick="startQRScanner()">📷 Start QR Scanner</button>
+        <button class="btn btn-secondary" onclick="switchQRCamera()">🔄 Switch</button>
+        <button class="btn btn-danger" onclick="stopQRScanner()">⏹ Stop</button>
+      </div>
+      <div id="qrResult" class="qr-result"><div class="qr-student-name" id="qrStudentName"></div><div id="qrStudentId"></div><div style="margin-top:10px"><button class="btn btn-success btn-sm" onclick="markQRAttendance()">✅ Mark Present</button></div></div>
+      <div style="margin-top:15px"><h4 style="color:var(--student);font-size:14px">📋 Recent QR Scans</h4><div id="qrScanHistory" style="max-height:200px;overflow-y:auto;background:var(--surface-2);padding:10px;border-radius:8px"><p style="color:#999;text-align:center">No scans yet.</p></div></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px">
+        <button class="btn btn-primary" id="qrSaveBtn" onclick="saveQRAttendance()">💾 Save QR Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSES -->
+  <div id="tabClasses" class="form-section">
+    <h2 class="section-title"><i class="fas fa-chalkboard" style="color:var(--student)"></i> My Classes</h2>
+    <div id="classesGrid"></div>
+  </div>
+
+  <!-- SUBMIT RESULTS -->
+  <div id="tabSubmitresults" class="form-section">
+    <h2 class="section-title"><i class="fas fa-upload" style="color:var(--student)"></i> Submit Subject Results</h2>
+    <p class="section-desc">Tick which assessments you're entering. The form will show inputs for the ticked assessments only.</p>
+    <div class="teacher-export-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('missingmarks')"><i class="fas fa-tasks"></i> Check learners missing marks</button></div>
+
+    <div class="info-box">
+      <div class="info-title">📌 Information</div>
+      <div class="info-text">O-Level: each AOI is converted to <strong>/20</strong>, EOT to <strong>/80</strong>. A-Level: papers converted to <strong>/100</strong>. Only your assigned classes/subjects appear below.</div>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:15px;background:var(--surface-2);padding:5px;border-radius:12px">
+      <button type="button" id="trLevelOLevel" onclick="trSetScoreLevel('olevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📘 O-Level</button>
+      <button type="button" id="trLevelALevel" onclick="trSetScoreLevel('alevel')" style="flex:1;padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:none;color:#666;font-family:inherit">📗 A-Level</button>
+    </div>
+
+    <form id="trScoresForm" onsubmit="trPostScores(event)">
+      <div class="form-group">
+        <label>Select Class *</label>
+        <select id="trScoreClassSelect" onchange="trUpdateScoreClassInfo(); trUpdateScoreEntryMode()">
+          <option value="">Select your class…</option>
+        </select>
+      </div>
+
+      <div class="info-box"><div class="info-title">📌 Class</div><div class="info-text" id="trScoreClassInfo">Select a class</div><div id="trLevelDisplay" style="font-size:11px;color:var(--text-3);margin-top:3px"></div></div>
+
+      <!-- O-LEVEL -->
+      <div id="trOlevelScoreEntry">
+        <div class="form-row-2">
+          <div class="form-group"><label>Subject *</label><select id="trScoreSubjectOLevel"><option value="">Select subject…</option></select></div>
+          <div class="form-group"><label>Teacher Initials *</label><input type="text" id="trTeacherInitialsOLevel" readonly aria-label="Automatically generated teacher initials" style="text-transform:uppercase" /></div>
+        </div>
+        <div class="form-group">
+          <label>Which assessments are you submitting? <span style="color:var(--danger)">*</span></label>
+          <div class="aoi-tick-grid">
+            <label><input type="checkbox" id="trChkAOI1" onchange="trUpdateOLevelExamDisplay()" /> AOI 1</label>
+            <label><input type="checkbox" id="trChkAOI2" onchange="trUpdateOLevelExamDisplay()" /> AOI 2</label>
+            <label><input type="checkbox" id="trChkAOI3" onchange="trUpdateOLevelExamDisplay()" /> AOI 3</label>
+            <label><input type="checkbox" id="trChkAOI4" onchange="trUpdateOLevelExamDisplay()" /> AOI 4</label>
+            <label><input type="checkbox" id="trChkEOT" onchange="trUpdateOLevelExamDisplay()" /> EOT</label>
+          </div>
+        </div>
+        <div class="form-row-3" id="trMaxInputsRow">
+          <div class="form-group trMaxBox" id="trAoi1MaxContainer" style="display:none"><label>AOI 1 Max</label><input type="number" id="trAoi1Max" value="20" min="1" onchange="trRenderScoreTable()" /></div>
+          <div class="form-group trMaxBox" id="trAoi2MaxContainer" style="display:none"><label>AOI 2 Max</label><input type="number" id="trAoi2Max" value="20" min="1" onchange="trRenderScoreTable()" /></div>
+          <div class="form-group trMaxBox" id="trAoi3MaxContainer" style="display:none"><label>AOI 3 Max</label><input type="number" id="trAoi3Max" value="20" min="1" onchange="trRenderScoreTable()" /></div>
+          <div class="form-group trMaxBox" id="trAoi4MaxContainer" style="display:none"><label>AOI 4 Max</label><input type="number" id="trAoi4Max" value="20" min="1" onchange="trRenderScoreTable()" /></div>
+          <div class="form-group trMaxBox" id="trEotMaxContainer" style="display:none"><label>EOT Max</label><input type="number" id="trEotMax" value="80" min="1" onchange="trRenderScoreTable()" /></div>
+        </div>
+      </div>
+
+      <!-- A-LEVEL -->
+      <div id="trAlevelScoreEntry" style="display:none">
+        <div class="form-row-3">
+          <div class="form-group"><label>Subject *</label><select id="trScoreSubjectALevel" onchange="trUpdateALevelWeight()"><option value="">Select subject…</option></select></div>
+          <div class="form-group"><label>Teacher Initials *</label><input type="text" id="trTeacherInitialsALevel" readonly aria-label="Automatically generated teacher initials" style="text-transform:uppercase" /></div>
+          <div class="form-group"><label>Paper Selection</label><select id="trPaperSelectionALevel" onchange="trUpdateALevelPaperDisplay()"><option value="both" selected>Both Papers</option><option value="paper1">Paper 1 Only</option><option value="paper2">Paper 2 Only</option></select></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>Subject Weight</label><select id="trSubjectWeightALevel"><option value="3">Weight 3 (Main)</option><option value="1">Weight 1 (Subsidiary)</option></select></div>
+          <div class="form-group" id="trPaper1MaxContainer"><label>Paper 1 Max: <input type="number" id="trPaper1Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="trRenderScoreTable()" /></label></div>
+          <div class="form-group" id="trPaper2MaxContainer"><label>Paper 2 Max: <input type="number" id="trPaper2Max" value="100" min="1" style="width:80px;padding:6px;border:2px solid var(--border);border-radius:6px" onchange="trRenderScoreTable()" /></label></div>
+        </div>
+      </div>
+
+      <div class="form-group"><input type="text" id="trScoreSearchInput" placeholder="🔍 Search by ID or Name…" onkeyup="trFilterScoreRows()" /></div>
+
+      <div class="teacher-export-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="downloadTeacherForm('scores')"><i class="fas fa-download"></i> Download PDF</button><button type="button" class="btn btn-secondary btn-sm" onclick="printTeacherForm('scores')"><i class="fas fa-print"></i> Print</button></div>
+      <div id="trScorePhotoBanner" class="score-photo-banner" hidden></div>
+      <div class="table-wrap">
+        <table class="score-table">
+          <thead><tr id="trScoreTableHead"><th>ID</th><th>Name</th><th>Average %</th></tr></thead>
+          <tbody id="trScoreTableBody"><tr><td colspan="3" style="text-align:center;color:#999;padding:30px">⏳ Select a class + tick assessments.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="btn-group" style="margin-top:15px">
+        <button type="button" class="btn btn-secondary" onclick="trResetScoresForm()">🔄 Reset</button>
+        <button type="submit" class="btn btn-primary" id="trScoreSubmitBtn">📤 Submit Results</button>
+      </div>
+    </form>
+
+    <div id="trScoreSuccess" style="display:none">
+      <div style="background:#d4edda;padding:30px;border-radius:var(--radius-md);text-align:center;border:1px solid #c3e6cb">
+        <div style="font-size:48px">✅</div><h2 style="color:#155724">Results Submitted!</h2><p id="trScoreSuccessMsg"></p>
+        <button class="btn btn-primary" onclick="trResetScoresForm()">📊 Submit More</button>
+        <button class="btn btn-secondary" onclick="switchTab('missingmarks')">📝 Check Missing Marks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSING MARKS -->
+  <div id="tabMissingmarks" class="form-section">
+    <h2 class="section-title"><i class="fas fa-tasks" style="color:var(--student)"></i> Missing Marks</h2>
+    <p class="section-desc">See which learners are missing marks in your subjects and fill them in here.</p>
+    <div class="info-box"><div class="info-title">📌 How it works</div><div class="info-text">Choose one of your classes. An assessment (AOI 1–4 or EOT; Paper 1 / Paper 2 for A-Level) counts as <strong>posted</strong> for a subject once at least one learner has a mark for it. Every learner without that mark is listed with exactly what is missing. Type the missing marks and tap <strong>Submit Missing Marks</strong>; they are saved the same way as Submit Results (AOI out of 20, EOT out of 80, papers out of 100).</div></div>
+    <div class="form-row-3">
+      <div class="form-group"><label>Class *</label><select id="mmClassSelect" onchange="mmLoad(false)"><option value="">Select your class…</option></select></div>
+      <div class="form-group"><label>Subject</label><select id="mmSubjectSelect" onchange="mmRender()"><option value="">All my subjects</option></select></div>
+      <div class="form-group"><label>Search learner</label><input type="text" id="mmSearch" placeholder="🔍 ID or name…" oninput="mmRender()" /></div>
+    </div>
+    <div class="teacher-export-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="mmLoad(true)"><i class="fas fa-sync"></i> Refresh marks</button></div>
+    <div id="mmSummary" class="mm-summary"></div>
+    <div id="mmBody"><div class="sa-empty">Select a class to check for missing marks.</div></div>
+  </div>
+
+  <!-- DEEP SUBJECT ANALYSIS -->
+  <div id="tabAnalysis" class="form-section">
+    <h2 class="section-title"><i class="fas fa-chart-line" style="color:var(--student)"></i> Deep Subject Analysis</h2>
+    <p class="section-desc">Choose one of your classes and subjects to see how every learner is doing in each assessment. O-Level Total = average of the AOIs (/20) + EOT (/80).</p>
+    <div class="form-row-3">
+      <div class="form-group"><label>Class *</label><select id="saClassSelect" onchange="saPopulateSubjects()"></select></div>
+      <div class="form-group"><label>Subject *</label><select id="saSubjectSelect"></select></div>
+      <div class="form-group"><label>Stream</label><select id="saStreamSelect" onchange="if(SA.last)saRun(false)"><option value="">All streams</option></select></div>
+    </div>
+    <div class="teacher-export-actions">
+      <button type="button" class="btn btn-primary btn-sm" onclick="saRun(false)"><i class="fas fa-chart-pie"></i> Analyse</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saRun(true)"><i class="fas fa-sync"></i> Refresh marks</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saDownloadPDF()"><i class="fas fa-file-pdf"></i> Download PDF</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saDownloadExcel()"><i class="fas fa-file-excel"></i> Download Excel</button>
+    </div>
+    <div id="saBody"><div class="sa-empty">Pick a class and subject, then tap <strong>Analyse</strong>.</div></div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div id="tabStudents" class="form-section">
+    <h2 class="section-title"><i class="fas fa-user-graduate" style="color:var(--student)"></i> My Students</h2>
+    <div class="form-group"><label>Select Class *</label><select id="studentsClassSelect" onchange="loadStudentsForTab()"><option value="">Select a Class</option></select></div>
+    <div class="teacher-export-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="downloadTeacherForm('students')"><i class="fas fa-download"></i> Download PDF</button><button type="button" class="btn btn-secondary btn-sm" onclick="printTeacherForm('students')"><i class="fas fa-print"></i> Print</button></div>
+    <div id="studentsBody"><p style="color:#999;text-align:center;padding:20px">Select a class.</p></div>
+  </div>
+
+  <!-- TIMETABLE -->
+  <div id="tabTimetable" class="form-section">
+    <h2 class="section-title"><i class="fas fa-calendar-alt" style="color:var(--student)"></i> School Timetable</h2>
+    <div id="timetableDisplay" style="overflow-x:auto"><p style="color:#999;text-align:center;padding:20px">Loading timetable…</p></div>
+  </div>
+
+  <!-- PROGRAM -->
+  <div id="tabProgram" class="form-section">
+    <h2 class="section-title"><i class="fas fa-list-alt" style="color:var(--student)"></i> Term Program</h2>
+    <div id="programDisplay"><p style="color:#999;text-align:center;padding:20px">Loading program…</p></div>
+  </div>
+
+  <!-- NOTICES -->
+  <div id="tabNotices" class="form-section">
+    <h2 class="section-title"><i class="fas fa-bullhorn" style="color:var(--student)"></i> Notice Board</h2>
+    <div id="noticesDisplay"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="tabChat" class="form-section">
+    <h2 class="section-title"><i class="fas fa-comment-dots" style="color:var(--student)"></i> Messaging</h2>
+    <div class="chat-container">
+      <div class="chat-sidebar"><div style="padding:10px 0;font-weight:700;color:var(--student);border-bottom:1px solid var(--border);margin-bottom:10px;font-size:14px">👥 Contacts</div><div id="chatUserList"><p style="color:#999;font-size:13px;padding:10px">Loading…</p></div></div>
+      <div class="chat-messages">
+        <div class="chat-header" id="chatHeader">Select a user</div>
+        <div class="messages-area" id="messagesArea"><p style="color:#999;text-align:center;padding:20px">Select a user.</p></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Type a message…" onkeypress="if(event.key==='Enter') sendMessage()" />
+          <button class="btn btn-primary" onclick="sendMessage()">📤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="tabProfile" class="form-section">
+    <h2 class="section-title"><i class="fas fa-user" style="color:var(--student)"></i> My Profile</h2>
+    <div style="text-align:center;margin:14px 0">
+      <div style="width:100px;height:100px;border-radius:50%;background:var(--student);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;margin:0 auto;overflow:hidden">
+        <span id="profileInitial">T</span>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Full Name</label><input type="text" id="pfName" disabled /></div>
+      <div class="form-group"><label>Staff ID</label><input type="text" id="pfStaffId" disabled /></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Phone</label><input type="tel" id="pfPhone" /></div>
+      <div class="form-group"><label>Email</label><input type="email" id="pfEmail" /></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group"><label>Monthly Salary (UGX)</label><input type="text" id="pfSalary" disabled /></div>
+      <div class="form-group"><label>Other Assignments / Roles</label><input type="text" id="pfOtherRoles" disabled /></div>
+    </div>
+    <div class="form-group"><label>Qualifications</label><textarea id="pfQuals" rows="3"></textarea></div>
+    <div class="form-group"><label>Subjects Taught</label><input type="text" id="pfSubjects" disabled /></div>
+    <div class="form-group"><label>Classes Taught</label><input type="text" id="pfClasses" disabled /></div>
+    <button class="btn btn-primary btn-block" onclick="saveProfile()">💾 Save Profile</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   EduTrack Pro Teacher v26.0 — School-scoped, AOI-driven form,
+   subject comparison & weak/strong from the specific class+subject
+   ============================================================ */
+
+/* ===== SUPABASE CONNECTION — same project as index.html and admin.html ===== */
+var SUPABASE_URL = 'https://cxurfxwkhwbiteycfqio.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_4qG3XBgMOfee_8J9x4MVBA_FuKFel_C';
+async function _sbRpc(params){
+  params = Object.assign({}, params);
+  delete params.sheetId;
+  try{ var sess = JSON.parse(sessionStorage.getItem('authSession') || 'null'); if(sess && sess.token) params.token = sess.token; }catch(e){}
+  var headers = { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY };
+  if(SUPABASE_KEY.split('.').length === 3) headers['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+  var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/api_secondary', {
+    method: 'POST', headers: headers,
+    body: JSON.stringify({ p_action: params.action, p_params: params }),
+    signal: AbortSignal.timeout(60000)
+  });
+  var out;
+  try{ out = await res.json(); }catch(e){ throw new Error('HTTP ' + res.status); }
+  if(!res.ok) throw new Error((out && out.message) || ('HTTP ' + res.status));
+  if(out && out.code === 'AUTH' && params.action !== 'verifyLogin'){
+    sessionStorage.removeItem('authSession');
+    window.location.href = 'index.html';
+  }
+  return out;
+}
+var ACCOUNTS_SHEET_ID = '1OmV8zDm_KfwdHs3KQcvdpeIiJimLUa3KxltXcPcZjaQ';
+var OLEVEL_CLASSES = ['S.1','S.2','S.3','S.4'];
+var ALEVEL_CLASSES = ['S.5','S.6'];
+
+var authSession = null;
+var teacherInfo = null;
+var myClasses = [];
+var teacherSalary = 0;
+var teacherOtherRoles = [];
+var schoolSettings = {};
+
+/* { "S.1": "sheetId123", ... } — loaded from current school's settings */
+var classLinksMap = {};
+
+/* Score posting */
+var trScoreRows = [];
+var trStudentList = [];
+var trCurrentScoreLevel = 'olevel';
+var trEnabledAOIs = [];  // e.g. ['aoi1','aoi3']
+var trEnabledEOT = false;
+
+/* Attendance */
+var manualAttStudents = [];
+var manualAttFiltered = [];
+var manualAttClass = '';
+var qrAttClass = '';
+var qrAttStudents = [];
+var qrScanHistory = [];
+var qrLastScanTime = 0;
+var qrStream = null;
+var qrScanInterval = null;
+var cameraMode = 'user';
+var gpsCoords = null;
+
+/* Chat */
+var currentChatUser = null;
+var chatPollInterval = null;
+
+/* Charts */
+var performanceChart = null;
+
+/* ============ UTILITIES ============ */
+function escapeHtml(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function getActiveSchool(){ return authSession ? authSession.school : ''; }
+function getClassSheetId(cls){ return cls ? 'supabase' : ''; } /* class data lives in Supabase, no per-class sheets */
+function isOLevelClass(cls){ return OLEVEL_CLASSES.indexOf(cls) !== -1; }
+function isALevelClass(cls){ return ALEVEL_CLASSES.indexOf(cls) !== -1; }
+function trIsSubsidiarySubject(subj){ var k = String(subj||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''); return ['generalpaper','gp','genpaper','subsidiarymathematics','subsidiarymaths','subsidiarymath','submath','submaths','submathematics','smath','submtc','smtc','subsidiarycomputerstudies','subcomputerstudies','subcomputer','subcomp','computerstudies','computerstudiesict','computer','computerscience','comp','ict','subict','subsidiaryict','informationandcommunicationtechnology'].indexOf(k) !== -1; }
+function getTodayDate(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getCurrentTime(){ return new Date().toLocaleTimeString(); }
+
+function showToast(msg, type){
+  type = type || 'info';
+  var t = document.createElement('div');
+  t.className = 'toast-notification ' + type;
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 20);
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 400); }, 3500);
+}
+function toggleMobileMenu(){ document.getElementById('navbarMenu').classList.toggle('open'); }
+
+async function api(params){
+  try{ return await _sbRpc(params); }
+  catch(e){ return {success:false, offline:true, message:e.message}; }
+}
+
+/* ============ INIT ============ */
+async function initTeacher(){
+  authSession = JSON.parse(sessionStorage.getItem('authSession') || 'null');
+  if(!authSession){ window.location.href = 'index.html'; return; }
+  if(authSession.role !== 'teacher' && authSession.role !== 'admin' && authSession.role !== 'superadmin'){
+    alert('Access denied.');
+    window.location.href = 'index.html';
+    return;
+  }
+
+  var assignments = [];
+  try { assignments = JSON.parse(authSession.assignments || '[]'); } catch(e){}
+  var otherRoles = [];
+  try { otherRoles = JSON.parse(authSession.otherRoles || '[]'); } catch(e){}
+
+  teacherInfo = {
+    staffId: authSession.staffId || authSession.username,
+    name: authSession.name || authSession.username,
+    subjects: assignments.map(function(a){ return a.subject; }).filter(function(v,i,arr){ return arr.indexOf(v) === i; }),
+    classes: assignments.map(function(a){ return a.class; }).filter(function(v,i,arr){ return arr.indexOf(v) === i; }),
+    assignments: assignments,
+    email: authSession.email || '',
+    phone: authSession.phone || '',
+    quals: authSession.qualifications || '',
+    salary: authSession.salary || 0,
+    otherRoles: otherRoles
+  };
+
+  document.getElementById('navUserName').textContent = teacherInfo.name;
+  document.getElementById('navUserAvatar').textContent = (teacherInfo.name || 'T').charAt(0).toUpperCase();
+  document.getElementById('dashTeacherName').textContent = teacherInfo.name;
+  trFillTeacherInitials();
+
+  document.getElementById('teacherInfoBox').innerHTML =
+    '<div class="info-title">' + escapeHtml(teacherInfo.name) + ' — ' + escapeHtml(teacherInfo.staffId) + '</div>' +
+    '<div class="info-text"><strong>Subjects:</strong> ' + escapeHtml(teacherInfo.subjects.join(', ') || '—') +
+    ' · <strong>Classes:</strong> ' + escapeHtml(teacherInfo.classes.join(', ') || '—') + '</div>';
+
+  document.getElementById('dashSubtitle').textContent = teacherInfo.classes.length + ' classes assigned';
+
+  document.getElementById('pfName').value = teacherInfo.name;
+  document.getElementById('pfStaffId').value = teacherInfo.staffId;
+  document.getElementById('pfPhone').value = teacherInfo.phone;
+  document.getElementById('pfEmail').value = teacherInfo.email;
+  document.getElementById('pfQuals').value = teacherInfo.quals;
+  document.getElementById('pfSubjects').value = teacherInfo.subjects.join(', ');
+  document.getElementById('pfClasses').value = teacherInfo.classes.join(', ');
+  document.getElementById('profileInitial').textContent = teacherInfo.name.charAt(0).toUpperCase();
+
+  // 1) School settings (name + badge) for THIS school
+  await loadSchoolSettings();
+
+  // 2) Class links for THIS school only
+  await syncClassLinks();
+
+  // 3) Salary
+  await loadTeacherSalary();
+
+  // 4) Class selects
+  populateAllClassSelects();
+
+  // 5) My classes
+  await loadMyClasses();
+  renderClasses();
+  renderDashboardClasses();
+
+  document.getElementById('dsMyClasses').textContent = teacherInfo.classes.length;
+  document.getElementById('dsMySubjects').textContent = teacherInfo.subjects.length;
+  document.getElementById('dsAssignments').textContent = teacherInfo.assignments.length;
+
+  var md = document.getElementById('manualAttDate');
+  if(md && !md.value) md.value = getTodayDate();
+
+  initGPS();
+
+  // Populate the performance comparison selects
+  populatePerformanceSelectors();
+
+  await loadAttendanceSummary();
+  await loadPerformanceData();
+
+  loadTeacherTimetable();
+  loadTeacherProgram();
+  loadTeacherNotices();
+
+  trSyncAoiTogglesFromCheckboxes();
+}
+
+var PHOTO_CACHE={byClass:{},loading:{}};
+var teacherVisibleStudents=[],teacherVisibleStudentsClass='';
+function normalizeNameKey(name){return String(name||'').toLowerCase().replace(/[\s._-]+/g,'');}
+function normalizeStudent(s){return Object.assign({},s,{studentId:String(s.studentId??s.ID??s.id??s['Student ID']??''),studentName:s.studentName||s.Name||s.name||s['Student Name']||''});}
+function teacherInitialsFromName(name){return (String(name||'').trim().match(/[\p{L}\p{N}]+/gu)||[]).filter(function(w){return !/^(mr|mrs|ms|miss|dr|prof|teacher)$/i.test(w);}).map(function(w){return Array.from(w)[0].toUpperCase();}).join('');}
+function trFillTeacherInitials(){var initials=teacherInitialsFromName(teacherInfo?.name||authSession?.name||'');['trTeacherInitialsOLevel','trTeacherInitialsALevel'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=initials;});return initials;}
+function photoMarkup(url,name,badge){
+  if(!url)return '<span class="learner-photo-placeholder">'+(badge?'School':'PHOTO')+'</span>';
+  return '<img class="learner-photo" '+(badge?'style="width:100%;height:100%;object-fit:contain" ':'')+'src="'+escapeHtml(url)+'" alt="'+escapeHtml(name)+'" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;learner-photo-placeholder&quot;>PHOTO</span>\'" />';
+}
+function learnerPhoto(s,cls){return getStudentPhoto(s.studentId,s.studentName,cls)||normalizePhotoUrl(s.photoUrl||s.imageUrl||s['Image URL']||'');}
+function refreshTeacherPhotos(cls){
+  document.querySelectorAll('[data-learner-photo]').forEach(function(el){if(el.dataset.photoClass!==cls)return;var cache=PHOTO_CACHE.byClass[cls];var url=cache?.byId[el.dataset.learnerPhoto.toUpperCase()]||cache?.byName[normalizeNameKey(el.dataset.photoName)];if(url)el.innerHTML=photoMarkup(url,el.dataset.photoName);});
+}
+function photoCell(s,cls){return '<span data-learner-photo="'+escapeHtml(s.studentId)+'" data-photo-name="'+escapeHtml(s.studentName)+'" data-photo-class="'+escapeHtml(cls)+'">'+photoMarkup(learnerPhoto(s,cls),s.studentName)+'</span>';}
+function trShowScorePhoto(idx,input){
+  var s=trScoreRows[idx],banner=document.getElementById('trScorePhotoBanner');if(!s||!banner)return;
+  var nav=document.querySelector('.navbar');
+  document.documentElement.style.setProperty('--teacher-nav-height',Math.ceil(nav?.getBoundingClientRect().height||100)+'px');
+  banner.innerHTML=photoMarkup(learnerPhoto(s,document.getElementById('trScoreClassSelect').value),s.studentName)+'<div><strong>'+escapeHtml(s.studentName)+'</strong><div>'+escapeHtml(s.studentId)+'</div></div>';
+  banner.hidden=false;
+  requestAnimationFrame(function(){var top=banner.getBoundingClientRect().bottom+12,rect=input.getBoundingClientRect();if(rect.top<top)window.scrollBy(0,rect.top-top);});
+}
+function trHideScorePhoto(){var el=document.getElementById('trScorePhotoBanner');if(el)el.hidden=true;}
+document.addEventListener('focusin',function(e){if(!e.target.closest('.score-table'))trHideScorePhoto();});
+
+function normalizePhotoUrl(u){
+  u=String(u||'').trim();if(!u) return '';
+  var f=u.match(/IMAGE\(\s*["']([^"']+)["']/i); if(f) u=f[1];
+  if(/^[a-zA-Z0-9_-]{25,}$/.test(u)) return 'https://lh3.googleusercontent.com/d/'+u+'=w400';
+  var m=u.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)||u.match(/[?&]id=([a-zA-Z0-9_-]+)/)||u.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/)||u.match(/\/d\/([a-zA-Z0-9_-]{25,})/);
+  if(m && /google/.test(u)) return 'https://lh3.googleusercontent.com/d/'+m[1]+'=w400';
+  if(!/^(https?:|data:)/i.test(u)) return '';
+  return u;
+}
+function _gvizJsonp(sheetId,tab){
+  /* Script-tag load: works even when the browser blocks a normal request (CORS) */
+  return new Promise(function(resolve,reject){
+    var cb='__gv'+Date.now()+Math.floor(Math.random()*1e6), sc=document.createElement('script'), done=false;
+    var t=setTimeout(function(){fin();reject(new Error('timeout'));},30000);
+    function fin(){done=true;clearTimeout(t);try{delete window[cb];}catch(e){window[cb]=undefined;}sc.remove();}
+    window[cb]=function(j){if(done)return;fin();resolve(j);};
+    sc.onerror=function(){if(done)return;fin();reject(new Error('load failed'));};
+    sc.src='https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&headers=1&sheet='+encodeURIComponent(tab);
+    document.head.appendChild(sc);
+  });
+}
+async function _gvizGet(sheetId,tab){
+  try{
+    var res=await fetch('https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent(tab),{signal:AbortSignal.timeout(30000)});
+    if(res.ok){var txt=await res.text();var i=txt.indexOf('{');if(i>=0) return JSON.parse(txt.substring(i,txt.lastIndexOf('}')+1));}
+  }catch(e){}
+  return await _gvizJsonp(sheetId,tab);
+}
+function _hdr(x){return String(x||'').replace(/\s+/g,' ').trim().toUpperCase();}
+async function fetchPhotosTabFromSheet(sheetId){
+  /* Reads the "Photos" tab (headers: ID | Name | Image URL) of the class Google Sheet.
+     The sheet must be shared as "Anyone with the link can view", and each photo in Drive too. */
+  var out={byId:{},byName:{}},found=false;
+  var names=['Photos','PHOTOS','photos','Photo'];
+  for(var t=0;t<names.length && !found;t++){
+    try{
+      var j=await _gvizGet(sheetId,names[t]);
+      if(!j||j.status==='error'||!j.table||!j.table.cols) continue;
+      var cell=function(c){return c?String(c.v!=null?c.v:(c.f!=null?c.f:'')).trim():'';};
+      var cols=j.table.cols.map(function(c){return _hdr(c.label);});
+      var rows=j.table.rows||[];
+      var findUrl=function(arr){return arr.findIndex(function(c){return /IMAGE ?URL|PHOTO ?URL|^URL$|^IMAGE$|^PHOTO$|^LINK$/.test(c);});};
+      var findId=function(arr){return arr.findIndex(function(c){return c==='ID'||/STUDENT ?ID|LEARNER ?ID|^ID\b/.test(c);});};
+      var findNm=function(arr){return arr.findIndex(function(c){return /NAME/.test(c);});};
+      var iUrl=findUrl(cols),iId=findId(cols),iName=findNm(cols);
+      if(iUrl===-1){ /* headers sit in a data row */
+        for(var h=0;h<Math.min(5,rows.length) && iUrl===-1;h++){
+          var hr=(rows[h].c||[]).map(function(c){return _hdr(cell(c));});
+          iUrl=findUrl(hr); if(iUrl!==-1){iId=findId(hr);iName=findNm(hr);rows=rows.slice(h+1);}
+        }
+      }
+      if(iUrl===-1){ /* guess by content: column holding links */
+        rows.some(function(r){var c=r.c||[];for(var k=0;k<c.length;k++){if(/drive\.google|googleusercontent|^https?:/.test(cell(c[k]))){iUrl=k;return true;}}return false;});
+        if(iUrl!==-1){if(iId===-1)iId=0;if(iName===-1)iName=1;}
+      }
+      if(iUrl===-1) continue;
+      found=true;
+      rows.forEach(function(r){
+        var c=r.c||[];var g=function(i){return i>=0?cell(c[i]):'';};
+        var u=normalizePhotoUrl(g(iUrl));if(!u) return;
+        var id=g(iId).replace(/\.0$/,''),nm=g(iName);
+        if(id){out.byId[id]=u;out.byId[id.toUpperCase()]=u;}
+        if(nm){var nk=normalizeNameKey(nm);if(nk) out.byName[nk]=u;}
+      });
+    }catch(e){console.warn('Photos tab read failed ('+names[t]+')',e);}
+  }
+  if(!found) console.warn('[admin] Could not read Photos tab for sheet '+sheetId+'. Check it is shared "Anyone with the link".');
+  return out;
+}
+async function loadClassPhotosIntoCache(className){
+  className=String(className||'').trim();
+  if(!className) return;
+  if(PHOTO_CACHE.byClass[className] && PHOTO_CACHE.byClass[className]._ok) return PHOTO_CACHE.byClass[className];
+  if(PHOTO_CACHE.loading[className]) return PHOTO_CACHE.loading[className];
+  var school=getActiveSchool();
+  if(!school) return;
+  PHOTO_CACHE.loading[className]=(async function(){
+    var merged={byId:{},byName:{},_ok:false};
+    try{
+      if(!getClassSheetId(className)) await syncClassLinks();
+      var sid=getClassSheetId(className);
+      if(sid){
+        var tab=await fetchPhotosTabFromSheet(sid);
+        Object.assign(merged.byId,tab.byId);Object.assign(merged.byName,tab.byName);
+        if(Object.keys(tab.byId).length||Object.keys(tab.byName).length) merged._ok=true;
+      }
+    }catch(e){console.warn('photos tab',e);}
+    try{
+      var r=await api({action:'getPhotosForClass', school:school, className:className});
+      if(r && r.success && r.data){
+        Object.keys(r.data.byId||{}).forEach(function(k){if(!merged.byId[k]) merged.byId[k]=normalizePhotoUrl(r.data.byId[k]);});
+        Object.keys(r.data.byName||{}).forEach(function(k){if(!merged.byName[k]) merged.byName[k]=normalizePhotoUrl(r.data.byName[k]);});
+        merged._ok=true;
+      }
+    }catch(e){console.warn('loadClassPhotosIntoCache',className,e);}
+    PHOTO_CACHE.byClass[className]=merged;
+    PHOTO_CACHE.loading[className]=null;
+    return merged;
+  })();
+  return PHOTO_CACHE.loading[className];
+}
+function getStudentPhoto(studentId,name,className){
+  var cls=String(className||'').trim();if(!cls) return '';
+  var cache=PHOTO_CACHE.byClass[cls];if(!cache) return '';
+  var id=String(studentId||'').trim();
+  if(id && (cache.byId[id]||cache.byId[id.toUpperCase()])) return cache.byId[id]||cache.byId[id.toUpperCase()];
+  if(name){var nk=normalizeNameKey(name);if(nk && cache.byName[nk]) return cache.byName[nk];}
+  return '';
+}
+
+/* ============ SCHOOL SETTINGS (name + badge) ============ */
+async function loadSchoolSettings(){
+  var cached={};
+  try{cached=JSON.parse(localStorage.getItem('schoolSettings_'+getActiveSchool())||'{}');}catch(e){}
+  schoolSettings=cached;
+  try{
+    var r=await api({action:'getSchoolSettings',school:getActiveSchool()});
+    if(r && r.success && r.data && r.data.settings) schoolSettings=Object.assign({},cached,r.data.settings);
+  }catch(e){console.warn('School settings unavailable',e);}
+  var schoolName=schoolSettings['School Name']||schoolSettings.schoolName||getActiveSchool()||'EduTrack Teacher';
+  var badgeUrl=normalizePhotoUrl(schoolSettings['School Badge URL']||schoolSettings.schoolBadgeUrl||'');
+  document.getElementById('navSchoolName').textContent=schoolName;
+  document.title='Teacher — '+schoolName;
+  document.getElementById('navBadge').innerHTML=photoMarkup(badgeUrl,'School badge',true);
+}
+
+/* Same school-scoped saved links as admin, including full Sheet URLs. */
+function extractSheetIdFromUrl(value){
+  var raw=String(value||'').trim(),m=raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  return m?m[1]:(/^[a-zA-Z0-9_-]+$/.test(raw)?raw:'');
+}
+function normalizeClassName(value){
+  var raw=String(value||'').trim(),m=raw.match(/^(?:S\.?|Senior\s*)\s*([1-6])$/i);
+  return m?'S.'+m[1]:raw;
+}
+async function syncClassLinks(){ return {}; } /* not needed with Supabase */
+
+/* ============ SALARY ============ */
+async function loadTeacherSalary(){
+  var salaryText = 'UGX 0';
+  try{
+    var r = await api({action: 'getTeacherAccount', sheetId: ACCOUNTS_SHEET_ID, school: getActiveSchool(), username: authSession.username});
+    if(r && r.success && r.data && r.data.account){
+      var acc = r.data.account;
+      teacherSalary = parseFloat(acc.salary) || 0;
+      if(Array.isArray(acc.otherRoles)) teacherOtherRoles = acc.otherRoles;
+      else try { teacherOtherRoles = JSON.parse(acc.otherRoles || '[]'); } catch(e){}
+      salaryText = 'UGX ' + teacherSalary.toLocaleString();
+    } else {
+      teacherSalary = parseFloat(authSession.salary) || 0;
+      teacherOtherRoles = teacherInfo.otherRoles || [];
+      salaryText = 'UGX ' + teacherSalary.toLocaleString();
+    }
+  } catch(e){
+    teacherSalary = parseFloat(authSession.salary) || 0;
+    teacherOtherRoles = teacherInfo.otherRoles || [];
+    salaryText = 'UGX ' + teacherSalary.toLocaleString();
+  }
+
+  var rolesText = (teacherOtherRoles && teacherOtherRoles.length) ? teacherOtherRoles.join(', ') : 'None';
+  document.getElementById('dsSalary').textContent = salaryText;
+  document.getElementById('dsOtherRoles').textContent = rolesText;
+  document.getElementById('pfSalary').value = salaryText;
+  document.getElementById('pfOtherRoles').value = rolesText;
+}
+
+/* ============ GPS ============ */
+function initGPS(){
+  if(!navigator.geolocation){
+    document.getElementById('gpsText').textContent = '❌ Geolocation not supported.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      document.getElementById('gpsText').innerHTML = '✅ Location acquired: ' + gpsCoords.lat.toFixed(5) + ', ' + gpsCoords.lng.toFixed(5);
+    },
+    function(err){
+      document.getElementById('gpsText').innerHTML = '⚠️ Location error: ' + err.message;
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+/* ============ CLASS SELECTS ============ */
+function populateAllClassSelects(){
+  var teacherClasses = teacherInfo.classes || [];
+  ['manualAttClassSelect','qrAttClassSelect','trScoreClassSelect','studentsClassSelect'].forEach(function(id){
+    var sel = document.getElementById(id);
+    if(!sel) return;
+    sel.innerHTML = '<option value="">Select a Class</option>';
+    teacherClasses.forEach(function(cls){
+      var o = document.createElement('option');
+      o.value = cls;
+      o.textContent = cls + (isOLevelClass(cls) ? ' (O-Level)' : isALevelClass(cls) ? ' (A-Level)' : '');
+      sel.appendChild(o);
+    });
+    if(teacherClasses.length === 0){
+      sel.innerHTML = '<option value="">No classes assigned — contact admin</option>';
+    }
+  });
+}
+
+/* ============ MY CLASSES ============ */
+async function loadMyClasses(){
+  myClasses = [];
+  for(var i=0; i<teacherInfo.assignments.length; i++){
+    var a = teacherInfo.assignments[i];
+    var sheetId = getClassSheetId(a.class);
+    var count = 0;
+    if(sheetId){
+      try{
+        var r = await api({action:'getStudents', sheetId: sheetId, school: getActiveSchool(), className: a.class});
+        count = (r?.data?.students || []).length;
+      } catch(e){}
+    }
+    myClasses.push({className: a.class, subject: a.subject, students: count});
+  }
+  var total = myClasses.reduce(function(s,c){ return s+c.students; }, 0);
+  document.getElementById('dsMyStudents').textContent = total;
+}
+
+function renderClasses(){
+  var grid = document.getElementById('classesGrid');
+  if(myClasses.length === 0){
+    grid.innerHTML = '<div class="info-box"><div class="info-title">No classes assigned</div><div class="info-text">Contact the administrator to assign you classes and subjects.</div></div>';
+    return;
+  }
+  grid.innerHTML = myClasses.map(function(c){
+    return '<div class="stat-card" style="text-align:left"><div style="font-size:15px;font-weight:700;color:var(--student)">'+escapeHtml(c.className)+' — '+escapeHtml(c.subject)+'</div><div style="font-size:12px;color:var(--text-3);margin-top:4px">'+c.students+' students</div></div>';
+  }).join('');
+}
+
+function renderDashboardClasses(){
+  var c = document.getElementById('dashClassesList');
+  if(myClasses.length === 0){ c.innerHTML = '<div class="info-box"><div class="info-text">No classes assigned yet.</div></div>'; return; }
+  c.innerHTML = myClasses.map(function(cl){
+    return '<div class="stat-card" style="text-align:left;margin-bottom:8px"><div style="font-weight:700;color:var(--student)">'+escapeHtml(cl.className)+' — '+escapeHtml(cl.subject)+'</div><div style="font-size:12px;color:var(--text-3);margin-top:2px">'+cl.students+' students</div></div>';
+  }).join('');
+}
+
+/* ============ ATTENDANCE SUMMARY ============ */
+async function loadAttendanceSummary(){
+  var totalPresent = 0;
+  var totalStudents = 0;
+  var today = getTodayDate();
+
+  for(var i=0; i<teacherInfo.classes.length; i++){
+    var cls = teacherInfo.classes[i];
+    var sheetId = getClassSheetId(cls);
+    if(!sheetId) continue;
+    try{
+      var r = await api({action:'getStudents', sheetId: sheetId, school: getActiveSchool(), className: cls});
+      var students = r?.data?.students || [];
+      totalStudents += students.length;
+
+      var ar = await api({action:'getManualAttendance', sheetId: sheetId, school: getActiveSchool(), className: cls, date: today});
+      var recs = (ar && ar.success && ar.data) ? (ar.data.records || []) : [];
+      recs.forEach(function(rec){
+        if(rec.status === 'present' || rec.status === 'late') totalPresent++;
+      });
+    } catch(e){}
+  }
+
+  var pct = totalStudents > 0 ? Math.round((totalPresent / totalStudents) * 100) : 0;
+  document.getElementById('dsAttendancePct').textContent = pct + '%';
+}
+
+/* ============ TAB SWITCHING ============ */
+function switchTab(tab){
+  document.querySelectorAll('.form-section').forEach(function(el){ el.classList.remove('active'); });
+  var map = {
+    dashboard:'tabDashboard', attendance:'tabAttendance', classes:'tabClasses', submitresults:'tabSubmitresults',
+    students:'tabStudents', analysis:'tabAnalysis', missingmarks:'tabMissingmarks', timetable:'tabTimetable', program:'tabProgram',
+    notices:'tabNotices', chat:'tabChat', profile:'tabProfile'
+  };
+  var el = document.getElementById(map[tab]);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.querySelectorAll('.bn-item').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.getElementById('navbarMenu').classList.remove('open');
+  window.scrollTo(0,0);
+
+  if(tab === 'timetable'){ loadTeacherTimetable(); }
+  if(tab === 'program'){ loadTeacherProgram(); }
+  if(tab === 'notices'){ loadTeacherNotices(); }
+  if(tab === 'chat'){ loadChatUsers(); }
+  if(tab === 'dashboard'){ loadPerformanceData(); }
+  if(tab === 'analysis'){ saInit(); }
+  if(tab === 'missingmarks'){ mmInit(); }
+}
+
+/* ============ ATTENDANCE MODE ============ */
+function switchAttendanceMode(mode){
+  var mb = document.getElementById('attSubManual');
+  var qb = document.getElementById('attSubQR');
+  var mp = document.getElementById('attModeManual');
+  var qp = document.getElementById('attModeQR');
+
+  [mb,qb].forEach(function(b){ if(b){ b.style.background='none'; b.style.color='#666'; } });
+  [mp,qp].forEach(function(p){ if(p) p.style.display = 'none'; });
+
+  if(mode === 'manual'){
+    if(mb){ mb.style.background = 'linear-gradient(135deg,var(--student-dark),var(--student))'; mb.style.color = '#fff'; }
+    if(mp) mp.style.display = 'block';
+    if(qrScanInterval) stopQRScanner();
+  } else {
+    if(qb){ qb.style.background = 'linear-gradient(135deg,var(--student-dark),var(--student))'; qb.style.color = '#fff'; }
+    if(qp) qp.style.display = 'block';
+  }
+}
+
+/* ============================================================
+   MANUAL ATTENDANCE
+   ============================================================ */
+async function loadManualAttendanceStudents(){
+  var cls = document.getElementById('manualAttClassSelect')?.value;
+  var school = getActiveSchool();
+  var grid = document.getElementById('manualAttGrid');
+  if(!grid) return;
+  if(!cls){ grid.innerHTML = '<p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Select a class.</p>'; return; }
+  var sheetId = getClassSheetId(cls);
+  if(!sheetId){ grid.innerHTML = '<p style="text-align:center;padding:20px;color:#c1121f;grid-column:1/-1">Sheet not configured.</p>'; return; }
+
+  grid.innerHTML = '<p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Loading…</p>';
+  manualAttClass = cls;
+
+  try{
+    var res = await api({action:'getStudents', sheetId: sheetId, school: school, className: cls});
+    var students = res.data?.students || [];
+    manualAttStudents = students.map(function(s){
+      return {studentId: s.studentId, studentName: s.studentName, status: 'present'};
+    });
+    manualAttFiltered = manualAttStudents.slice();
+    renderManualAttGrid();
+  } catch(e){
+    grid.innerHTML = '<p style="text-align:center;padding:20px;color:#c1121f;grid-column:1/-1">' + e.message + '</p>';
+  }
+}
+
+function renderManualAttGrid(){
+  var g = document.getElementById('manualAttGrid');
+  if(!g) return;
+  if(!manualAttFiltered || manualAttFiltered.length === 0){
+    g.innerHTML = '<p style="text-align:center;padding:20px;color:#999;grid-column:1/-1">No students.</p>';
+    return;
+  }
+  var h = '';
+  manualAttFiltered.forEach(function(s){
+    h += '<div class="attendance-check-item">' +
+      '<label><span style="font-size:11px;color:#888">'+s.studentId+'</span> '+s.studentName+'</label>' +
+      '<select onchange="toggleManualStudent(\''+s.studentId+'\', this.value)" style="padding:6px;border-radius:6px;border:1px solid #ccc">' +
+        '<option value="present"' + (s.status==='present'?' selected':'') + '>Present</option>' +
+        '<option value="absent"' + (s.status==='absent'?' selected':'') + '>Absent</option>' +
+        '<option value="late"' + (s.status==='late'?' selected':'') + '>Late</option>' +
+        '<option value="leave"' + (s.status==='leave'?' selected':'') + '>On Leave</option>' +
+      '</select>' +
+    '</div>';
+  });
+  g.innerHTML = h;
+}
+
+function toggleManualStudent(id, val){
+  var s = manualAttStudents.find(function(x){ return x.studentId === id; });
+  if(s) s.status = val;
+}
+function markAllManual(st){ manualAttStudents.forEach(function(s){ s.status = st; }); renderManualAttGrid(); }
+function resetManualAttendance(){ manualAttStudents.forEach(function(s){ s.status = 'present'; }); renderManualAttGrid(); }
+function filterManualAttendance(){
+  var q = (document.getElementById('manualAttSearch')?.value || '').toLowerCase().trim();
+  manualAttFiltered = q ? manualAttStudents.filter(function(s){
+    return (s.studentId||'').toLowerCase().includes(q) || (s.studentName||'').toLowerCase().includes(q);
+  }) : manualAttStudents.slice();
+  renderManualAttGrid();
+}
+
+async function saveManualAttendance(){
+  if(!manualAttClass || manualAttStudents.length === 0){ showToast('Load students first.', 'warning'); return; }
+  var school = getActiveSchool();
+  var sheetId = getClassSheetId(manualAttClass);
+  var records = manualAttStudents.map(function(s){
+    return {studentId: s.studentId, studentName: s.studentName, status: s.status, class: manualAttClass};
+  });
+  var btn = document.getElementById('manualAttSaveBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  try{
+    var res = await api({
+      action: 'saveManualAttendance',
+      sheetId: sheetId, school: school, className: manualAttClass,
+      date: document.getElementById('manualAttDate')?.value || getTodayDate(),
+      term: document.getElementById('manualAttTerm')?.value || 'III',
+      year: document.getElementById('manualAttYear')?.value || '2026',
+      records: JSON.stringify(records),
+      markedBy: authSession.name || authSession.username,
+      markedByRole: 'teacher',
+      gps: gpsCoords ? JSON.stringify(gpsCoords) : ''
+    });
+    if(btn){ btn.disabled = false; btn.textContent = '💾 Save Attendance'; }
+    if(res.success){ showToast('Attendance saved!', 'success'); loadAttendanceSummary(); }
+    else showToast(res.message || 'Save failed', 'error');
+  } catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = '💾 Save Attendance'; }
+    showToast(e.message, 'error');
+  }
+}
+
+/* ============================================================
+   QR ATTENDANCE
+   ============================================================ */
+async function loadQRClassStudents(){
+  var cls = document.getElementById('qrAttClassSelect')?.value;
+  if(!cls){ qrAttStudents = []; qrAttClass = ''; return; }
+  qrAttClass = cls;
+  var sheetId = getClassSheetId(cls);
+  if(!sheetId){ qrAttStudents = []; return; }
+  try{
+    var r = await api({action:'getStudents', sheetId: sheetId, school: getActiveSchool(), className: cls});
+    qrAttStudents = r?.data?.students || [];
+  } catch(e){ qrAttStudents = []; }
+}
+
+async function startQRScanner(){
+  if(!qrAttClass){ showToast('Select a class first', 'warning'); return; }
+  try{
+    qrStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:640}, height:{ideal:480}}});
+    var v = document.getElementById('qrVideo');
+    v.srcObject = qrStream;
+    await v.play();
+    document.getElementById('qrToggleBtn').textContent = 'Stop Scanner';
+    document.getElementById('qrToggleBtn').className = 'btn btn-danger';
+    qrScanInterval = setInterval(scanQRCode, 500);
+    showToast('QR Scanner started', 'info');
+  } catch(e){ showToast(e.message, 'error'); }
+}
+
+function stopQRScanner(){
+  if(qrScanInterval){ clearInterval(qrScanInterval); qrScanInterval = null; }
+  if(qrStream){ qrStream.getTracks().forEach(function(t){ t.stop(); }); qrStream = null; }
+  var v = document.getElementById('qrVideo'); if(v) v.srcObject = null;
+  var btn = document.getElementById('qrToggleBtn');
+  if(btn){ btn.textContent = '📷 Start QR Scanner'; btn.className = 'btn btn-info'; }
+  var r = document.getElementById('qrResult'); if(r) r.classList.remove('active');
+}
+
+function switchQRCamera(){ stopQRScanner(); setTimeout(startQRScanner, 500); }
+
+function scanQRCode(){
+  var v = document.getElementById('qrVideo');
+  if(!v || v.readyState !== v.HAVE_ENOUGH_DATA) return;
+  if(Date.now() - qrLastScanTime < 2000) return;
+  var c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  var ctx = c.getContext('2d');
+  ctx.drawImage(v, 0, 0, c.width, c.height);
+  var img = ctx.getImageData(0, 0, c.width, c.height);
+  if(typeof jsQR !== 'undefined'){
+    var code = jsQR(img.data, img.width, img.height);
+    if(code && code.data){ handleQRCode(code.data); qrLastScanTime = Date.now(); }
+  }
+}
+
+function handleQRCode(data){
+  var studentId = null;
+  try {
+    var parsed = JSON.parse(data);
+    if(parsed.id) studentId = parsed.id;
+  } catch(e) { studentId = data.trim(); }
+  if (!studentId) return;
+
+  var student = qrAttStudents.find(function(s){ return String(s.studentId) === String(studentId); });
+  if (!student) { showToast('Student ID ' + studentId + ' not found in class', 'warning'); return; }
+
+  document.getElementById('qrStudentName').textContent = student.studentName;
+  document.getElementById('qrStudentId').textContent = 'ID: ' + studentId;
+  document.getElementById('qrResult').classList.add('active');
+  document.getElementById('qrResult').dataset.studentId = studentId;
+  document.getElementById('qrResult').dataset.studentName = student.studentName;
+  setTimeout(function(){
+    if(document.getElementById('qrResult').classList.contains('active')) markQRAttendance();
+  }, 2000);
+}
+
+function markQRAttendance(){
+  var sid = document.getElementById('qrResult').dataset.studentId;
+  var sn = document.getElementById('qrResult').dataset.studentName;
+  if(!sid || !sn) return;
+  var existing = qrScanHistory.find(function(r){ return r.id === sid; });
+  if(existing){ showToast(sn + ' already marked', 'warning'); document.getElementById('qrResult').classList.remove('active'); return; }
+  qrScanHistory.unshift({id: sid, name: sn, time: getCurrentTime(), date: getTodayDate()});
+  renderQRScanHistory();
+  showToast('✅ ' + sn + ' marked present', 'success');
+  document.getElementById('qrResult').classList.remove('active');
+}
+
+function renderQRScanHistory(){
+  var c = document.getElementById('qrScanHistory');
+  if(!c) return;
+  if(qrScanHistory.length === 0){ c.innerHTML = '<p style="color:#999;text-align:center">No scans yet.</p>'; return; }
+  var h = '<table style="width:100%;font-size:12px;border-collapse:collapse">';
+  qrScanHistory.slice(0, 20).forEach(function(s){
+    h += '<tr><td style="padding:4px;border-bottom:1px solid #eee">'+escapeHtml(s.name)+'</td><td style="padding:4px;border-bottom:1px solid #eee">'+escapeHtml(s.id)+'</td><td style="padding:4px;border-bottom:1px solid #eee;text-align:right">'+s.time+'</td></tr>';
+  });
+  h += '</table>';
+  c.innerHTML = h;
+}
+
+async function saveQRAttendance(){
+  if(!qrAttClass || qrScanHistory.length === 0){ showToast('Scan students first', 'warning'); return; }
+  var school = getActiveSchool();
+  var sheetId = getClassSheetId(qrAttClass);
+  var scannedIds = qrScanHistory.map(function(r){ return r.id; });
+  var records = qrAttStudents.map(function(s){
+    return {
+      studentId: s.studentId, studentName: s.studentName,
+      status: scannedIds.indexOf(s.studentId) !== -1 ? 'present' : 'absent',
+      class: qrAttClass
+    };
+  });
+  var btn = document.getElementById('qrSaveBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  try{
+    var res = await api({
+      action: 'saveManualAttendance',
+      sheetId: sheetId, school: school, className: qrAttClass,
+      date: getTodayDate(), term: 'III', year: '2026',
+      records: JSON.stringify(records),
+      markedBy: authSession.name || authSession.username,
+      markedByRole: 'teacher', method: 'QR',
+      gps: gpsCoords ? JSON.stringify(gpsCoords) : ''
+    });
+    if(btn){ btn.disabled = false; btn.textContent = '💾 Save QR Attendance'; }
+    if(res.success){
+      showToast('QR attendance saved!', 'success');
+      qrScanHistory = []; renderQRScanHistory(); loadAttendanceSummary();
+    } else showToast(res.message || 'Save failed', 'error');
+  } catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = '💾 Save QR Attendance'; }
+    showToast(e.message, 'error');
+  }
+}
+
+/* ============================================================
+   PERFORMANCE DATA — Comparison + Weak/Strong
+   Strictly scoped to a SINGLE class sheet + subject tab
+   ============================================================ */
+function populatePerformanceSelectors(){
+  var classSel = document.getElementById('perfClassSelect');
+  var subjSel  = document.getElementById('perfSubjectSelect');
+  if(!classSel || !subjSel) return;
+
+  // Classes the teacher is assigned to
+  classSel.innerHTML = '';
+  teacherInfo.classes.forEach(function(c){
+    var o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    classSel.appendChild(o);
+  });
+
+  // Subjects the teacher teaches (for the primary-subject highlight)
+  subjSel.innerHTML = '';
+  teacherInfo.subjects.forEach(function(s){
+    var o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    subjSel.appendChild(o);
+  });
+}
+
+/* Compute a percentage from a single O-Level score row {aoi1..4, eot} */
+function calcOLvlPctFromScores(sv){
+  // Legacy fallback
+  if(sv.aoi1 === undefined && sv.aoi !== undefined && sv.aoi !== '') sv.aoi1 = sv.aoi;
+  var aoiVals = [];
+  ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){
+    var v = parseFloat(sv[k]);
+    if(!isNaN(v)) aoiVals.push(v);
+  });
+  var aoiAvg20 = aoiVals.length ? (aoiVals.reduce(function(a,b){return a+b;},0)/aoiVals.length) : 0;
+  var aoiPct = (aoiAvg20/20)*100;
+  var eot = parseFloat(sv.eot);
+  var hasEot = (sv.eot !== undefined && sv.eot !== '' && !isNaN(eot));
+  var pcts = [];
+  if(aoiVals.length>0) pcts.push(aoiPct);
+  if(hasEot) pcts.push((eot/80)*100);
+  if(pcts.length === 0) return null;
+  return pcts.reduce(function(a,b){return a+b;},0)/pcts.length;
+}
+
+async function loadPerformanceData(){
+  var cls = document.getElementById('perfClassSelect')?.value;
+  var primarySubj = document.getElementById('perfSubjectSelect')?.value;
+  if(!cls){
+    document.getElementById('weakLearnersList').innerHTML = '<div style="color:#999">No class selected.</div>';
+    document.getElementById('strongLearnersList').innerHTML = '<div style="color:#999">No class selected.</div>';
+    return;
+  }
+  var sheetId = getClassSheetId(cls);
+  if(!sheetId){
+    document.getElementById('weakLearnersList').innerHTML = '<div style="color:#999">Class sheet not configured.</div>';
+    document.getElementById('strongLearnersList').innerHTML = '<div style="color:#999">Class sheet not configured.</div>';
+    return;
+  }
+
+  document.getElementById('perfChartTitle').textContent =
+    '📈 Subject Performance in ' + cls + ' (highlight: ' + (primarySubj || '—') + ')';
+  document.getElementById('weakSource').textContent = '— ' + (primarySubj || '') + ' / ' + cls;
+  document.getElementById('strongSource').textContent = '— ' + (primarySubj || '') + ' / ' + cls;
+
+  // Pull ALL data for THIS class from THIS sheet only
+  var data;
+  try{
+    var r = await api({action:'getAllData', sheetId: sheetId, className: cls});
+    data = r?.data?.sheetData?.students || [];
+  } catch(e){
+    data = [];
+  }
+
+  // Build per-subject percentage arrays (subject name → list of pcts)
+  var subjectScores = {};
+  data.forEach(function(s){
+    var scores = s.scores || {};
+    Object.keys(scores).forEach(function(subj){
+      var sv = scores[subj] || {};
+      var pct;
+      if(isOLevelClass(cls)){
+        pct = calcOLvlPctFromScores(sv);
+      } else {
+        var p1 = parseFloat(sv.paper1) || 0;
+        var p2 = parseFloat(sv.paper2) || 0;
+        if(!p1 && !p2) pct = null;
+        else pct = (p1 + p2) / 2;
+      }
+      if(pct === null || pct === undefined || isNaN(pct)) return;
+      if(!subjectScores[subj]) subjectScores[subj] = [];
+      subjectScores[subj].push({name: s.studentName, studentId: s.studentId, pct: pct});
+    });
+  });
+
+  // ---- Chart: compare subjects in this class only ----
+  var chartLabels = [], chartData = [], chartColors = [];
+  Object.keys(subjectScores).forEach(function(subj){
+    var scores = subjectScores[subj];
+    var sum = scores.reduce(function(a,c){ return a + c.pct; }, 0);
+    var avg = scores.length ? sum / scores.length : 0;
+    chartLabels.push(subj);
+    chartData.push(Math.round(avg));
+    chartColors.push(subj === primarySubj ? '#004085' : '#adb5bd');
+  });
+
+  var ctx = document.getElementById('performanceChart')?.getContext('2d');
+  if(ctx){
+    if(performanceChart) performanceChart.destroy();
+    performanceChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: chartLabels,
+        datasets: [{ label: 'Average %', data: chartData, backgroundColor: chartColors, borderRadius: 6 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
+
+  // ---- Weak/Strong from the specific subject tab ----
+  var primaryScores = primarySubj ? (subjectScores[primarySubj] || []) : [];
+  primaryScores.sort(function(a, b){ return a.pct - b.pct; });
+
+  var weak   = primaryScores.slice(0, 3);
+  var strong = primaryScores.slice(-3).reverse();
+
+  document.getElementById('weakLearnersList').innerHTML = weak.length
+    ? weak.map(function(s){
+        return '<div style="padding:4px 0;border-bottom:1px dashed #eee;">🔻 ' + escapeHtml(s.name) + ' <span style="color:#c1121f">(' + Math.round(s.pct) + '%)</span></div>';
+      }).join('')
+    : '<div style="color:#999">No scores posted yet for ' + escapeHtml(primarySubj || '') + '</div>';
+
+  document.getElementById('strongLearnersList').innerHTML = strong.length
+    ? strong.map(function(s){
+        return '<div style="padding:4px 0;border-bottom:1px dashed #eee;">🏆 ' + escapeHtml(s.name) + ' <span style="color:#1a8a4a">(' + Math.round(s.pct) + '%)</span></div>';
+      }).join('')
+    : '<div style="color:#999">No scores posted yet for ' + escapeHtml(primarySubj || '') + '</div>';
+}
+
+/* ============================================================
+   DEEP SUBJECT ANALYSIS — one class + one subject the teacher teaches.
+   Subject mark follows the report card: O-Level Total = average of the
+   posted AOIs (each /20) + EOT (/80), raw marks, out of 100.
+   A-Level = average of Paper 1 and Paper 2 (subsidiary: the one paper).
+   ============================================================ */
+var SA={data:{},at:{},charts:[],chartTitles:[],last:null,busy:false};
+var SA_KEYS_O=['aoi1','aoi2','aoi3','aoi4','eot'];
+var SA_LABEL={aoi1:'AOI 1',aoi2:'AOI 2',aoi3:'AOI 3',aoi4:'AOI 4',eot:'EOT',paper1:'Paper 1',paper2:'Paper 2'};
+var SA_MAX={aoi1:20,aoi2:20,aoi3:20,aoi4:20,eot:80,paper1:100,paper2:100};
+var SA_GCOL={A:'#1a8a4a',B:'#2d9cdb',C:'#004085',D:'#e85d04',E:'#c1121f',F:'#780000'};
+
+function saR1(v){return Math.round(v*10)/10;}
+function saSum(a){return a.reduce(function(x,y){return x+y;},0);}
+function saNum(v){if(v===undefined||v===null||String(v).trim()==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;}
+function saNorm(s){return String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');}
+function saSex(s){s=String(s||'').trim().toLowerCase();if(s==='m'||s==='male'||s==='boy'||s==='b')return 'M';if(s==='f'||s==='female'||s==='girl'||s==='g')return 'F';return '';}
+function saSetting(raw,mapped,def){var s=schoolSettings||{};var v=(s[raw]!==undefined&&s[raw]!=='')?s[raw]:s[mapped];var n=parseFloat(v);return isNaN(n)?def:n;}
+function saThresholds(isA){
+  if(isA) return {A:saSetting('Grade A ALevel','gradeAALevel',80),B:saSetting('Grade B ALevel','gradeBALevel',70),C:saSetting('Grade C ALevel','gradeCALevel',50),D:saSetting('Grade D ALevel','gradeDALevel',35),E:saSetting('Grade E ALevel','gradeEALevel',0)};
+  return {A:saSetting('Grade A','gradeA',80),B:saSetting('Grade B','gradeB',70),C:saSetting('Grade C','gradeC',50),D:saSetting('Grade D','gradeD',40),E:saSetting('Grade E','gradeE',0)};
+}
+function saGrade(m,isA){var t=saThresholds(isA),g=m>=t.A?'A':m>=t.B?'B':m>=t.C?'C':m>=t.D?'D':m>=t.E?'E':'F';if(isA&&g==='F')g='E';return g;}
+function saPassMark(isA){return saThresholds(isA).D;}
+function saIncluded(k){
+  var raw={aoi1:'Exam Include AOI1',aoi2:'Exam Include AOI2',aoi3:'Exam Include AOI3',aoi4:'Exam Include AOI4',eot:'Exam Include EOT'}[k];
+  var mp={aoi1:'examIncludeAOI1',aoi2:'examIncludeAOI2',aoi3:'examIncludeAOI3',aoi4:'examIncludeAOI4',eot:'examIncludeEOT'}[k];
+  var s=schoolSettings||{},v=(s[raw]!==undefined&&s[raw]!=='')?s[raw]:s[mp];
+  return !(v===false||String(v).toLowerCase()==='false');
+}
+function saComment(m,isA){
+  if(m>=80)return 'Exceptional';if(m>=70)return 'Outstanding';if(m>=50)return 'Satisfactory';
+  if(m>=saPassMark(isA))return 'Basic';return 'Elementary — needs support';
+}
+/* One assessment value (AOI 1–4 can also come from aoiList / legacy "aoi"). */
+function saVal(sv,key){
+  if(!sv)return null;var v=sv[key];
+  if((v===undefined||v===null||v==='')&&/^aoi[1-4]$/.test(key)){
+    if(Array.isArray(sv.aoiList)&&sv.aoi1===undefined&&sv.aoi2===undefined&&sv.aoi3===undefined&&sv.aoi4===undefined)v=sv.aoiList[parseInt(key.charAt(3),10)-1];
+    else if(key==='aoi1'&&sv.aoi!==undefined)v=sv.aoi;
+  }
+  return saNum(v);
+}
+function saSubjectKey(scores,subj){var want=saNorm(subj),keys=Object.keys(scores||{});for(var i=0;i<keys.length;i++){if(saNorm(keys[i])===want)return keys[i];}return null;}
+
+/* Subject mark for one learner, exactly like the report card. null = no marks yet. */
+function saMark(sv,subj,isA){
+  sv=sv||{};
+  if(isA){
+    var a=saVal(sv,'paper1'),b=saVal(sv,'paper2');
+    if(a===null&&b===null)return null;
+    var isSub=trIsSubsidiarySubject(subj),p1=a===null?0:a,p2=b===null?0:b;
+    if(isSub){var one=p1||p2;p1=one;p2=one;}
+    var avg=saR1((p1+p2)/2);
+    return {mark:avg,grade:saGrade(avg,true),parts:isSub?{paper1:(a!==null?a:b)}:{paper1:a,paper2:b}};
+  }
+  var list=Array.isArray(sv.aoiList)?sv.aoiList.map(parseFloat).filter(function(v){return !isNaN(v)&&v>0;}):[];
+  if(!list.length){
+    ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){if(!saIncluded(k))return;var v=saNum(sv[k]);if(v!==null&&v>0)list.push(v);});
+    if(!list.length){var lg=saNum(sv.aoi);if(lg!==null&&lg>0)list.push(lg);}
+  }
+  var aAvg=list.length?saSum(list)/list.length:0;
+  var e=saNum(sv.eot),hE=saIncluded('eot')&&e!==null;
+  if(!list.length&&!hE)return null;
+  var t=saR1((list.length?aAvg:0)+(hE?e:0));
+  var parts={};SA_KEYS_O.forEach(function(k){parts[k]=saVal(sv,k);});
+  return {mark:t,grade:saGrade(t,false),aoiAvg:list.length?saR1(aAvg):null,eot:hE?e:null,parts:parts};
+}
+function saStats(arr){
+  var n=arr.length;if(!n)return {n:0,mean:0,median:0,max:0,min:0,sd:0};
+  var s=arr.slice().sort(function(a,b){return a-b;}),mean=saSum(arr)/n,v2=0;
+  arr.forEach(function(v){v2+=(v-mean)*(v-mean);});
+  var med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+  return {n:n,mean:saR1(mean),median:saR1(med),max:s[n-1],min:s[0],sd:saR1(Math.sqrt(v2/n))};
+}
+
+/* Builds every figure for the chosen class + subject (+ optional stream). */
+function saCompute(all,cls,subj,stream,otherClasses){
+  var isA=isALevelClass(cls),isSub=isA&&trIsSubsidiarySubject(subj),pass=saPassMark(isA);
+  var students=stream?all.filter(function(s){return String(s.stream||'').trim()===stream;}):all;
+  var subjMarks={},subjNames={},subjKeyNorm=saNorm(subj);
+  var learners=students.map(function(s){
+    var scores=s.scores||{},key=saSubjectKey(scores,subj),m=key?saMark(scores[key],subj,isA):null,others=[];
+    Object.keys(scores).forEach(function(k){
+      var mk=saMark(scores[k],k,isA);if(!mk)return;
+      var nk=saNorm(k);if(!subjNames[nk])subjNames[nk]=k;(subjMarks[nk]=subjMarks[nk]||[]).push(mk.mark);
+      if(nk!==subjKeyNorm)others.push(mk.mark);
+    });
+    var oAvg=others.length?saR1(saSum(others)/others.length):null;
+    return {id:String(s.studentId||''),name:s.studentName||'',studentId:String(s.studentId||''),studentName:s.studentName||'',sex:saSex(s.sex),stream:String(s.stream||'').trim(),
+      m:m,mark:m?m.mark:null,grade:m?m.grade:'',otherAvg:oAvg,diff:(m&&oAvg!==null)?saR1(m.mark-oAvg):null};
+  });
+  var assessed=learners.filter(function(l){return l.m;}).sort(function(a,b){return b.mark-a.mark;});
+  var pos=0,prev=null;assessed.forEach(function(l,i){if(l.mark!==prev){pos=i+1;prev=l.mark;}l.pos=pos;});
+  var noMarks=learners.filter(function(l){return !l.m;});
+  var marks=assessed.map(function(l){return l.mark;}),st=saStats(marks);
+  var passed=assessed.filter(function(l){return l.mark>=pass;});
+  var grades={A:0,B:0,C:0,D:0,E:0,F:0};assessed.forEach(function(l){grades[l.grade]=(grades[l.grade]||0)+1;});
+  var bands=[0,0,0,0,0,0,0,0,0,0];marks.forEach(function(v){bands[Math.min(9,Math.max(0,Math.floor(v/10)))]++;});
+
+  var keys=isA?(isSub?['paper1']:['paper1','paper2']):SA_KEYS_O.filter(saIncluded);
+  var assessments=keys.map(function(k){
+    var vals=[],missing=[];
+    assessed.forEach(function(l){var v=l.m.parts[k];if(v===null||v===undefined)missing.push(l);else vals.push(v);});
+    var s2=saStats(vals);
+    return {key:k,label:(isSub&&k==='paper1')?'Paper':SA_LABEL[k],max:SA_MAX[k],posted:vals.length>0,n:vals.length,mean:s2.mean,max2:s2.max,min:s2.min,sd:s2.sd,missing:vals.length?missing:[]};
+  });
+  var postedAss=assessments.filter(function(a){return a.posted;});
+
+  /* Progress across AOIs: first posted AOI vs latest posted AOI */
+  var progress=[];
+  if(!isA){
+    assessed.forEach(function(l){
+      var seq=['aoi1','aoi2','aoi3','aoi4'].filter(function(k){return saIncluded(k)&&l.m.parts[k]!==null&&l.m.parts[k]!==undefined;});
+      if(seq.length<2)return;
+      var f=seq[0],t=seq[seq.length-1];
+      progress.push({l:l,from:f,to:t,a:l.m.parts[f],b:l.m.parts[t],change:saR1(l.m.parts[t]-l.m.parts[f])});
+    });
+  }
+  var improved=progress.filter(function(p){return p.change>0;}).sort(function(a,b){return b.change-a.change;});
+  var declined=progress.filter(function(p){return p.change<0;}).sort(function(a,b){return a.change-b.change;});
+
+  /* Coursework (AOIs / Paper 1) vs exam (EOT / Paper 2) */
+  var gaps=[];
+  assessed.forEach(function(l){
+    if(!isA&&l.m.aoiAvg!==null&&l.m.eot!==null)gaps.push({l:l,cw:l.m.aoiAvg,ex:l.m.eot,g:(l.m.eot/80)-(l.m.aoiAvg/20)});
+    if(isA&&!isSub&&l.m.parts.paper1!==null&&l.m.parts.paper2!==null)gaps.push({l:l,cw:l.m.parts.paper1,ex:l.m.parts.paper2,g:(l.m.parts.paper2-l.m.parts.paper1)/100});
+  });
+  var examBetter=gaps.filter(function(g){return g.g>=0.15;}).sort(function(a,b){return b.g-a.g;});
+  var cwBetter=gaps.filter(function(g){return g.g<=-0.15;}).sort(function(a,b){return a.g-b.g;});
+
+  var weakerHere=assessed.filter(function(l){return l.diff!==null&&l.diff<=-10;}).sort(function(a,b){return a.diff-b.diff;});
+  var strongerHere=assessed.filter(function(l){return l.diff!==null&&l.diff>=10;}).sort(function(a,b){return b.diff-a.diff;});
+  var support=assessed.filter(function(l){return l.mark<pass;}).sort(function(a,b){return a.mark-b.mark;});
+
+  var sexes=['F','M'].map(function(x){var g=assessed.filter(function(l){return l.sex===x;});var s3=saStats(g.map(function(l){return l.mark;}));return {sex:x,label:x==='F'?'Girls':'Boys',n:g.length,mean:s3.mean,max:s3.max,pass:g.filter(function(l){return l.mark>=pass;}).length};}).filter(function(x){return x.n>0;});
+  var streams=[];
+  if(!stream){
+    var sg={};assessed.forEach(function(l){if(!l.stream)return;(sg[l.stream]=sg[l.stream]||[]).push(l.mark);});
+    streams=Object.keys(sg).sort().map(function(k){var s4=saStats(sg[k]);return {name:k,n:s4.n,mean:s4.mean,max:s4.max,pass:sg[k].filter(function(v){return v>=pass;}).length};});
+    if(streams.length<2)streams=[];
+  }
+  var subjects=Object.keys(subjMarks).map(function(nk){var s5=saStats(subjMarks[nk]);return {name:subjNames[nk],norm:nk,n:s5.n,mean:s5.mean};}).sort(function(a,b){return b.mean-a.mean;});
+  var rank=0;subjects.forEach(function(s,i){if(s.norm===subjKeyNorm)rank=i+1;});
+  var classSubjMean=subjects.length?saR1(saSum(subjects.map(function(s){return s.mean;}))/subjects.length):0;
+
+  var res={cls:cls,subj:subj,stream:stream||'',isA:isA,isSub:isSub,pass:pass,total:learners.length,learners:learners,assessed:assessed,noMarks:noMarks,
+    stats:st,passed:passed.length,grades:grades,bands:bands,assessments:assessments,postedAss:postedAss,improved:improved,declined:declined,progress:progress,
+    gaps:gaps,examBetter:examBetter,cwBetter:cwBetter,weakerHere:weakerHere,strongerHere:strongerHere,support:support,sexes:sexes,streams:streams,
+    subjects:subjects,rank:rank,classSubjMean:classSubjMean,otherClasses:otherClasses||[],
+    missingCount:assessments.reduce(function(a,x){return a+x.missing.length;},0)};
+  res.insights=saInsights(res);
+  res.tables=saTables(res);
+  return res;
+}
+
+function saPl(n,w){return n+' '+w+(n===1?'':'s');}
+function saInsights(r){
+  var out=[],n=r.assessed.length;
+  if(!n){out.push('No marks have been posted for '+r.subj+' in '+r.cls+(r.stream?' ('+r.stream+')':'')+' yet.');return out;}
+  out.push(n+' of '+saPl(r.total,'learner')+' '+(n===1?'has':'have')+' marks. The average is '+r.stats.mean+' out of 100 (grade '+saGrade(r.stats.mean,r.isA)+'), middle mark '+r.stats.median+'.');
+  out.push(saPl(r.passed,'learner')+' ('+Math.round(r.passed*100/n)+'%) reached the pass mark of '+r.pass+'; '+(n-r.passed)+' are below it.');
+  if(r.rank&&r.subjects.length>1)out.push(r.subj+' is ranked '+r.rank+' of '+r.subjects.length+' subjects in this class — '+(r.stats.mean>=r.classSubjMean?'above':'below')+' the class average across subjects ('+r.classSubjMean+').');
+  if(!r.isA){
+    var aois=r.postedAss.filter(function(a){return a.key!=='eot';});
+    if(aois.length>=2){var f=aois[0],l=aois[aois.length-1],d=saR1(l.mean-f.mean);
+      out.push('Class AOI average moved from '+f.mean+' ('+f.label+') to '+l.mean+' ('+l.label+') out of 20 — '+(d>0.5?'improving':d<-0.5?'dropping':'about the same')+'.');}
+    if(r.progress.length)out.push(saPl(r.improved.length,'learner')+' improved from their first to their latest AOI; '+r.declined.length+' dropped.');
+  }
+  var hardest=r.postedAss.slice().sort(function(a,b){return a.mean/a.max-b.mean/b.max;})[0];
+  if(hardest&&r.postedAss.length>1)out.push('Hardest assessment: '+hardest.label+' (class average '+hardest.mean+' out of '+hardest.max+').');
+  if(r.gaps.length)out.push(saPl(r.examBetter.length,'learner')+' did much better in the '+(r.isA?'Paper 2':'EOT exam')+' than in '+(r.isA?'Paper 1':'their AOIs')+'; '+r.cwBetter.length+' did much worse.');
+  var g=r.sexes.filter(function(x){return x.sex==='F';})[0],b=r.sexes.filter(function(x){return x.sex==='M';})[0];
+  if(g&&b)out.push('Girls average '+g.mean+', boys '+b.mean+' — '+(Math.abs(g.mean-b.mean)<2?'very close.':(g.mean>b.mean?'girls ahead by ':'boys ahead by ')+saR1(Math.abs(g.mean-b.mean))+'.'));
+  if(r.streams.length){var bs=r.streams.slice().sort(function(a,c){return c.mean-a.mean;});out.push('Best stream: '+bs[0].name+' ('+bs[0].mean+'); weakest: '+bs[bs.length-1].name+' ('+bs[bs.length-1].mean+').');}
+  if(n>=5){if(r.stats.sd>=18)out.push('Marks are widely spread (spread '+r.stats.sd+'). Consider grouping learners for revision.');else if(r.stats.sd<=8)out.push('Marks are close together (spread '+r.stats.sd+').');}
+  if(r.weakerHere.length)out.push(saPl(r.weakerHere.length,'learner')+' scored at least 10 marks lower here than in their other subjects — they may need extra help in '+r.subj+'.');
+  if(r.missingCount)out.push(saPl(r.missingCount,'mark')+' still missing — see "Missing marks" below.');
+  out.push('Top learner: '+r.assessed[0].name+' ('+r.assessed[0].mark+').');
+  return out;
+}
+
+/* Shared table data for screen, PDF and Excel. learners = row-aligned list for photos. */
+function saTables(r){
+  var T=[],isA=r.isA,ak=r.assessments.map(function(a){return a.key;});
+  var partCells=function(l){return ak.map(function(k){var v=l.m?l.m.parts[k]:null;return v===null||v===undefined?'—':v;});};
+  var partHead=r.assessments.map(function(a){return a.label+' (/'+a.max+')';});
+  T.push({id:'assess',title:'Assessment breakdown',head:['Assessment','Out of','Learners with mark','Average','Highest','Lowest','Spread','Missing'],
+    body:r.assessments.map(function(a){return [a.label,a.max,a.n+' / '+r.assessed.length,a.posted?a.mean:'—',a.posted?a.max2:'—',a.posted?a.min:'—',a.posted?a.sd:'—',a.posted?a.missing.length:'Not posted'];})});
+  var top=r.assessed.slice(0,10),bottom=r.assessed.slice(-10).reverse();
+  T.push({id:'top',title:'Top '+top.length+' learners',head:['Pos','Name','ID','Total','Grade'],body:top.map(function(l){return [l.pos,l.name,l.id,l.mark,l.grade];}),learners:top});
+  T.push({id:'bottom',title:'Weakest '+bottom.length+' learners',head:['Pos','Name','ID','Total','Grade'],body:bottom.map(function(l){return [l.pos,l.name,l.id,l.mark,l.grade];}),learners:bottom});
+  T.push({id:'support',title:'Learners below the pass mark ('+r.pass+')',head:['Name','ID','Total','Grade','Missing marks','Other subjects avg'],
+    body:r.support.map(function(l){return [l.name,l.id,l.mark,l.grade,r.assessments.filter(function(a){return a.missing.indexOf(l)!==-1;}).map(function(a){return a.label;}).join(', ')||'None',l.otherAvg===null?'—':l.otherAvg];}),learners:r.support,empty:'Every learner with marks reached the pass mark.'});
+  if(!isA){
+    T.push({id:'improved',title:'Most improved across AOIs',head:['Name','From','To','Change (/20)'],body:r.improved.slice(0,10).map(function(p){return [p.l.name,SA_LABEL[p.from]+': '+p.a,SA_LABEL[p.to]+': '+p.b,'+'+p.change];}),learners:r.improved.slice(0,10).map(function(p){return p.l;}),empty:'Needs at least two AOIs posted.'});
+    T.push({id:'declined',title:'Dropped across AOIs',head:['Name','From','To','Change (/20)'],body:r.declined.slice(0,10).map(function(p){return [p.l.name,SA_LABEL[p.from]+': '+p.a,SA_LABEL[p.to]+': '+p.b,p.change];}),learners:r.declined.slice(0,10).map(function(p){return p.l;}),empty:'No learner has dropped.'});
+  }
+  var cwL=isA?'Paper 1':'AOI avg (/20)',exL=isA?'Paper 2':'EOT (/80)';
+  if(!r.isSub){
+    T.push({id:'exam',title:'Did much better in '+(isA?'Paper 2':'the EOT exam'),head:['Name',cwL,exL,'Total'],body:r.examBetter.slice(0,10).map(function(g){return [g.l.name,g.cw,g.ex,g.l.mark];}),learners:r.examBetter.slice(0,10).map(function(g){return g.l;}),empty:'None.'});
+    T.push({id:'cw',title:'Did much worse in '+(isA?'Paper 2':'the EOT exam'),head:['Name',cwL,exL,'Total'],body:r.cwBetter.slice(0,10).map(function(g){return [g.l.name,g.cw,g.ex,g.l.mark];}),learners:r.cwBetter.slice(0,10).map(function(g){return g.l;}),empty:'None.'});
+  }
+  T.push({id:'weaker',title:'Weaker here than in their other subjects',head:['Name','This subject','Other subjects avg','Difference'],body:r.weakerHere.slice(0,15).map(function(l){return [l.name,l.mark,l.otherAvg,l.diff];}),learners:r.weakerHere.slice(0,15),empty:'None.'});
+  T.push({id:'stronger',title:'Stronger here than in their other subjects',head:['Name','This subject','Other subjects avg','Difference'],body:r.strongerHere.slice(0,15).map(function(l){return [l.name,l.mark,l.otherAvg,'+'+l.diff];}),learners:r.strongerHere.slice(0,15),empty:'None.'});
+  var miss=[];r.assessments.forEach(function(a){a.missing.forEach(function(l){miss.push([a.label,l.name,l.id]);});});
+  r.noMarks.forEach(function(l){miss.push(['No marks at all',l.name,l.id]);});
+  T.push({id:'missing',title:'Missing marks',head:['Assessment','Name','ID'],body:miss,empty:'No missing marks.',note:'"No marks at all" may also mean the learner does not take this subject.'});
+  if(r.subjects.length>1)T.push({id:'subjects',title:'All subjects in '+r.cls+(r.stream?' ('+r.stream+')':''),head:['Rank','Subject','Learners','Average'],body:r.subjects.map(function(s,i){return [i+1,s.name+(s.norm===saNorm(r.subj)?'  (this subject)':''),s.n,s.mean];})});
+  if(r.sexes.length)T.push({id:'sex',title:'Boys vs girls',head:['Group','Learners','Average','Highest','Passed'],body:r.sexes.map(function(x){return [x.label,x.n,x.mean,x.max,x.pass+' ('+Math.round(x.pass*100/x.n)+'%)'];})});
+  if(r.streams.length)T.push({id:'streams',title:'Streams',head:['Stream','Learners','Average','Highest','Passed'],body:r.streams.map(function(x){return [x.name,x.n,x.mean,x.max,x.pass+' ('+Math.round(x.pass*100/x.n)+'%)'];})});
+  if(r.otherClasses.length>1)T.push({id:'classes',title:r.subj+' across your classes',head:['Class','Learners','Average','Highest','Passed'],body:r.otherClasses.map(function(c){return [c.cls+(c.cls===r.cls?'  (this class)':''),c.n,c.mean,c.max,c.n?c.pass+' ('+Math.round(c.pass*100/c.n)+'%)':'—'];})});
+  T.push({id:'ranking',title:'Full ranking — '+r.subj,head:['Pos','Name','ID','Sex','Stream'].concat(partHead).concat(isA?['Average','Grade','Other subjects avg','Comment']:['AOI avg (/20)','Total','Grade','Other subjects avg','Comment']),
+    body:r.assessed.map(function(l){return [l.pos,l.name,l.id,l.sex||'—',l.stream||'—'].concat(partCells(l)).concat(isA?[l.mark,l.grade,l.otherAvg===null?'—':l.otherAvg,saComment(l.mark,true)]:[l.m.aoiAvg===null?'—':l.m.aoiAvg,l.mark,l.grade,l.otherAvg===null?'—':l.otherAvg,saComment(l.mark,false)]);}),learners:r.assessed,photoAfter:1});
+  return T;
+}
+
+/* ---------- Data ---------- */
+async function saFetch(cls,force){
+  if(!force&&SA.data[cls]&&(Date.now()-(SA.at[cls]||0))<10*60*1000)return SA.data[cls];
+  var sid=getClassSheetId(cls);
+  if(!sid){await syncClassLinks();sid=getClassSheetId(cls);}
+  if(!sid)throw new Error('The class sheet for '+cls+' is not set up yet. Ask the admin to add it.');
+  var lastMsg='';
+  for(var i=0;i<3;i++){
+    var r=await api({action:'getAllData',sheetId:sid,className:cls});
+    if(r&&r.success!==false&&r.data&&r.data.sheetData&&Array.isArray(r.data.sheetData.students)){
+      var st=r.data.sheetData.students.map(normalizeStudent);SA.data[cls]=st;SA.at[cls]=Date.now();return st;
+    }
+    lastMsg=(r&&r.message)||'';
+  }
+  throw new Error('Could not load marks for '+cls+(lastMsg?' ('+lastMsg+')':'')+'. Check your connection and try again.');
+}
+
+/* ============ MISSING MARKS (teacher's own subjects) ============ */
+var MM={cls:'',sheetId:'',level:'olevel',subjects:[],studentCount:0,typed:{},maxes:{},weights:{},busy:false};
+var MM_MAX={aoi1:20,aoi2:20,aoi3:20,aoi4:20,eot:80,paper1:100,paper2:100};
+/* A posted value, or null. AOI / paper 0 = not posted (same rule as the report card); EOT 0 is a real mark. */
+function mmVal(sv,k){var v=saVal(sv,k);if(v===null)return null;if(k!=='eot'&&v<=0)return null;return v;}
+function mmMySubjects(cls){
+  return (teacherInfo&&teacherInfo.assignments||[]).filter(function(a){return a&&a.class===cls;}).map(function(a){return a.subject;}).filter(function(v,i,arr){return v&&arr.indexOf(v)===i;});
+}
+function mmInit(){
+  var cs=document.getElementById('mmClassSelect');if(!cs||!teacherInfo)return;
+  if(cs.dataset.ready==='1')return;
+  var classes=teacherInfo.classes||[];
+  cs.innerHTML=classes.length?'<option value="">Select your class…</option>'+classes.map(function(c){return '<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+(isOLevelClass(c)?' (O-Level)':isALevelClass(c)?' (A-Level)':'')+'</option>';}).join(''):'<option value="">No classes assigned — contact admin</option>';
+  cs.dataset.ready='1';
+  if(classes.length===1){cs.value=classes[0];mmLoad(false);}
+}
+/* Work out, per subject, which assessments were posted and who is missing them. */
+function mmBuild(students,cls){
+  var isA=isALevelClass(cls);
+  return mmMySubjects(cls).map(function(subj){
+    var isSub=isA&&trIsSubsidiarySubject(subj);
+    var keys=isA?(isSub?['paper1']:['paper1','paper2']):SA_KEYS_O.slice();
+    function rec(st){var k=saSubjectKey(st.scores||{},subj);return k?st.scores[k]:null;}
+    function val(st,k){var r=rec(st);if(isSub){var a=mmVal(r,'paper1');return a!==null?a:mmVal(r,'paper2');}return mmVal(r,k);}
+    var posted=keys.filter(function(k){return students.some(function(st){return val(st,k)!==null;});});
+    var weight='';
+    students.forEach(function(st){var r=rec(st);if(r&&!weight&&r.weight)weight=String(r.weight);});
+    var missing=[];
+    if(posted.length){
+      students.forEach(function(st){
+        var miss=posted.filter(function(k){return val(st,k)===null;});
+        if(!miss.length)return;
+        var have={};posted.forEach(function(k){have[k]=val(st,k);});
+        missing.push({studentId:st.studentId,studentName:st.studentName,stream:st.stream||'',photoUrl:st.photoUrl,imageUrl:st.imageUrl,missing:miss,have:have});
+      });
+    }
+    return {subject:subj,posted:posted,missing:missing,isSub:isSub,weight:weight||(isSub?'1':'3')};
+  });
+}
+async function mmLoad(force){
+  if(MM.busy)return;
+  var cls=document.getElementById('mmClassSelect').value;
+  var body=document.getElementById('mmBody'),sum=document.getElementById('mmSummary'),subSel=document.getElementById('mmSubjectSelect');
+  if(!cls){MM.cls='';MM.subjects=[];sum.innerHTML='';subSel.innerHTML='<option value="">All my subjects</option>';body.innerHTML='<div class="sa-empty">Select a class to check for missing marks.</div>';return;}
+  if(cls!==MM.cls){MM.typed={};MM.maxes={};MM.weights={};}
+  MM.busy=true;sum.innerHTML='';
+  body.innerHTML='<div class="sa-empty">⏳ Checking marks for '+escapeHtml(cls)+'…</div>';
+  try{
+    var students=await saFetch(cls,force);
+    var prev=subSel.value;
+    MM.cls=cls;MM.sheetId=getClassSheetId(cls);MM.level=isALevelClass(cls)?'alevel':'olevel';
+    MM.subjects=mmBuild(students,cls);MM.studentCount=students.length;
+    subSel.innerHTML='<option value="">All my subjects</option>'+MM.subjects.map(function(g){return '<option value="'+escapeHtml(g.subject)+'">'+escapeHtml(g.subject)+(g.missing.length?' ('+g.missing.length+' missing)':g.posted.length?' ✓':' (nothing posted)')+'</option>';}).join('');
+    if(prev&&MM.subjects.some(function(g){return g.subject===prev;}))subSel.value=prev;
+    mmRender();
+    loadClassPhotosIntoCache(cls).then(function(){refreshTeacherPhotos(cls);}).catch(function(){});
+  }catch(e){
+    MM.cls='';MM.subjects=[];
+    body.innerHTML='<div class="sa-empty sa-error">'+escapeHtml(e.message)+'</div>';
+  }finally{MM.busy=false;}
+}
+function mmTypedKey(gi,sid,k){return gi+'|'+sid+'|'+k;}
+function mmRemember(inp){MM.typed[inp.getAttribute('data-mm-id')]=inp.value;}
+function mmRender(){
+  var body=document.getElementById('mmBody'),sum=document.getElementById('mmSummary');
+  if(!MM.cls)return;
+  var subF=document.getElementById('mmSubjectSelect').value||'';
+  var q=(document.getElementById('mmSearch').value||'').toLowerCase().trim();
+  var totalMissing=0,learners={};
+  MM.subjects.forEach(function(g){g.missing.forEach(function(m){totalMissing+=m.missing.length;learners[m.studentId]=1;});});
+  sum.innerHTML='<span>👥 '+MM.studentCount+' learners</span><span>📚 '+MM.subjects.length+' of your subject'+(MM.subjects.length===1?'':'s')+'</span><span class="'+(totalMissing?'bad':'')+'">⚠ '+totalMissing+' missing mark'+(totalMissing===1?'':'s')+'</span><span>🙋 '+Object.keys(learners).length+' learners affected</span>';
+  if(!MM.subjects.length){body.innerHTML='<div class="sa-empty">You have no subjects assigned in '+escapeHtml(MM.cls)+'. Ask the admin to assign them.</div>';return;}
+  var initials=trFillTeacherInitials();
+  var h='';
+  MM.subjects.forEach(function(g,gi){
+    if(subF&&g.subject!==subF)return;
+    var postedTxt=g.posted.length?g.posted.map(function(k){return SA_LABEL[k];}).join(', '):'nothing yet';
+    h+='<div class="mm-card" id="mmCard_'+gi+'"><div class="mm-head"><div><h4>'+escapeHtml(String(g.subject).toUpperCase())+'</h4><div class="mm-posted">Posted: '+postedTxt+'</div></div>';
+    if(!g.posted.length){h+='<span class="mm-badge ok" style="background:var(--surface-2);color:var(--text-2)">No marks yet</span></div><div class="sa-muted">No marks have been posted for this subject yet. Use <strong>Submit Results</strong> to post the first marks.</div></div>';return;}
+    if(!g.missing.length){h+='<span class="mm-badge ok">✓ Complete</span></div></div>';return;}
+    h+='<span class="mm-badge">'+g.missing.length+' learner'+(g.missing.length===1?'':'s')+' missing marks</span></div>';
+    var rows=g.missing.filter(function(m){return !q||String(m.studentId||'').toLowerCase().indexOf(q)!==-1||String(m.studentName||'').toLowerCase().indexOf(q)!==-1;});
+    if(!rows.length){h+='<div class="sa-muted">No matching learners.</div></div>';return;}
+    var used=g.posted.filter(function(k){return g.missing.some(function(m){return m.missing.indexOf(k)!==-1;});});
+    h+='<div class="mm-maxrow"><div class="form-group"><label>Teacher Initials</label><input type="text" value="'+escapeHtml(initials)+'" readonly aria-label="Automatically generated teacher initials" style="text-transform:uppercase" /></div>';
+    used.forEach(function(k){var mv=MM.maxes[gi+'|'+k]||MM_MAX[k];h+='<div class="form-group"><label>'+SA_LABEL[k]+' Max</label><input type="number" id="mmMax_'+gi+'_'+k+'" value="'+escapeHtml(mv)+'" min="1" oninput="MM.maxes[\''+gi+'|'+k+'\']=this.value" /></div>';});
+    var wv=MM.weights[gi]||g.weight;
+    if(MM.level==='alevel')h+='<div class="form-group"><label>Weight</label><select id="mmWeight_'+gi+'" onchange="MM.weights['+gi+']=this.value"><option value="3"'+(wv!=='1'?' selected':'')+'>3 (Main)</option><option value="1"'+(wv==='1'?' selected':'')+'>1 (Subsidiary)</option></select></div>';
+    h+='</div><div class="table-wrap"><table class="score-table"><thead><tr><th>Photo</th><th>ID</th><th>Name</th>';
+    g.posted.forEach(function(k){h+='<th>'+SA_LABEL[k]+'</th>';});
+    h+='<th>Missing</th><th>Stream</th></tr></thead><tbody>';
+    rows.forEach(function(m){
+      var sidEsc=escapeHtml(m.studentId||'');
+      h+='<tr data-mm-sid="'+sidEsc+'"><td>'+photoCell(m,MM.cls)+'</td><td style="font-weight:600;font-size:12px">'+sidEsc+'</td><td>'+escapeHtml(m.studentName||'')+'</td>';
+      g.posted.forEach(function(k){
+        if(m.missing.indexOf(k)!==-1){
+          var id=mmTypedKey(gi,m.studentId,k),prev=MM.typed[id]||'';
+          h+='<td><input type="number" data-mm-key="'+k+'" data-mm-id="'+escapeHtml(id)+'" value="'+escapeHtml(prev)+'" min="0" step="0.5" placeholder="/'+MM_MAX[k]+'" aria-label="'+SA_LABEL[k]+' for '+escapeHtml(m.studentName||'')+'" oninput="trEnforceMax(this,parseFloat(document.getElementById(\'mmMax_'+gi+'_'+k+'\').value)||'+MM_MAX[k]+');mmRemember(this)" /></td>';
+        }else{
+          h+='<td class="mm-have">'+(m.have[k]!==null?Number(m.have[k]).toFixed(1):'—')+'</td>';
+        }
+      });
+      h+='<td>'+m.missing.map(function(k){return '<span class="mm-tag">'+SA_LABEL[k]+'</span>';}).join('')+'</td><td>'+escapeHtml(m.stream||'—')+'</td></tr>';
+    });
+    h+='</tbody></table></div><button type="button" class="btn btn-primary" onclick="mmSubmit('+gi+',this)">📤 Submit Missing Marks</button></div>';
+  });
+  body.innerHTML=h||'<div class="sa-empty">No subjects match.</div>';
+}
+async function mmSubmit(gi,btn){
+  var g=MM.subjects[gi];if(!g||!MM.cls)return;
+  var cls=MM.cls,subj=g.subject;
+  if(!MM.sheetId){showToast('❌ Class sheet not configured.','error');return;}
+  if(!trIsAssigned(cls,subj)){showToast('❌ Not assigned to '+subj+' in '+cls,'error');return;}
+  var initials=trFillTeacherInitials();
+  if(!initials||!initials.trim()){showToast('❌ Teacher initials required.','error');return;}
+  var weight=(document.getElementById('mmWeight_'+gi)||{}).value||g.weight||'3';
+  var scores=[];
+  g.missing.forEach(function(m){
+    var entry={studentId:m.studentId,studentName:m.studentName,teacherInitials:initials,postedBy:authSession.username,postedByName:authSession.name};
+    if(MM.level==='alevel')entry.weight=weight;
+    var any=false;
+    m.missing.forEach(function(k){
+      var raw=MM.typed[mmTypedKey(gi,m.studentId,k)];
+      var v=parseFloat(raw);
+      if(raw===undefined||raw===''||isNaN(v))return;
+      var mx=parseFloat((document.getElementById('mmMax_'+gi+'_'+k)||{}).value)||MM_MAX[k];
+      if(v>mx)v=mx;if(v<0)v=0;
+      entry[k]=Math.round((v/mx)*MM_MAX[k]*10)/10;any=true;
+    });
+    if(entry.aoi1!==undefined)entry.aoi=entry.aoi1;
+    if(any)scores.push(entry);
+  });
+  if(!scores.length){showToast('❌ Enter at least one missing mark.','error');return;}
+  var old=btn.textContent;btn.disabled=true;btn.textContent='⏳ Submitting…';
+  try{
+    var r=await api({action:'postScoresOnly',sheetId:MM.sheetId,subject:subj,level:MM.level,school:getActiveSchool(),scores:JSON.stringify(scores),teacherId:authSession.username,teacherName:authSession.name,timestamp:new Date().toISOString()});
+    if(r&&r.success){
+      showToast('✅ '+subj+': saved marks for '+scores.length+' learner'+(scores.length===1?'':'s')+(r.data&&r.data.updated!=null?' (updated '+r.data.updated+')':''),'success');
+      Object.keys(MM.typed).forEach(function(k){if(k.indexOf(gi+'|')===0)delete MM.typed[k];});
+      btn.disabled=false;btn.textContent=old;
+      await mmLoad(true);
+      if(typeof loadPerformanceData==='function')loadPerformanceData();
+      return;
+    }
+    showToast('❌ '+((r&&r.message)||'Submission failed'),'error');
+  }catch(e){showToast('❌ '+e.message,'error');}
+  btn.disabled=false;btn.textContent=old;
+}
+
+/* ---------- Selectors ---------- */
+function saInit(){
+  var cs=document.getElementById('saClassSelect');if(!cs||!teacherInfo)return;
+  if(!cs.options.length||cs.dataset.ready!=='1'){
+    var classes=teacherInfo.classes||[];
+    cs.innerHTML=classes.length?classes.map(function(c){return '<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+(isOLevelClass(c)?' (O-Level)':isALevelClass(c)?' (A-Level)':'')+'</option>';}).join(''):'<option value="">No classes assigned — contact admin</option>';
+    cs.dataset.ready='1';saPopulateSubjects();
+  }
+}
+function saPopulateSubjects(){
+  var cls=document.getElementById('saClassSelect').value,ss=document.getElementById('saSubjectSelect');
+  var subs=(teacherInfo.assignments||[]).filter(function(a){return a.class===cls;}).map(function(a){return a.subject;}).filter(function(v,i,arr){return v&&arr.indexOf(v)===i;});
+  ss.innerHTML=subs.length?subs.map(function(s){return '<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>';}).join(''):'<option value="">No subjects assigned for this class</option>';
+  var st=document.getElementById('saStreamSelect');st.innerHTML='<option value="">All streams</option>';
+  saFillStreams(SA.data[cls]||[]);
+}
+function saFillStreams(students){
+  var st=document.getElementById('saStreamSelect'),cur=st.value,set={};
+  students.forEach(function(s){var v=String(s.stream||'').trim();if(v)set[v]=1;});
+  st.innerHTML='<option value="">All streams</option>'+Object.keys(set).sort().map(function(v){return '<option value="'+escapeHtml(v)+'"'+(v===cur?' selected':'')+'>'+escapeHtml(v)+'</option>';}).join('');
+}
+function openSubjectAnalysis(){
+  switchTab('analysis');
+  var pc=document.getElementById('perfClassSelect')?.value,ps=document.getElementById('perfSubjectSelect')?.value,cs=document.getElementById('saClassSelect');
+  if(pc&&cs){cs.value=pc;saPopulateSubjects();}
+  var ss=document.getElementById('saSubjectSelect');
+  if(ps&&ss&&Array.prototype.some.call(ss.options,function(o){return o.value===ps;}))ss.value=ps;
+  saRun(false);
+}
+
+/* ---------- Run ---------- */
+async function saRun(force){
+  if(SA.busy)return;
+  var cls=document.getElementById('saClassSelect').value,subj=document.getElementById('saSubjectSelect').value,stream=document.getElementById('saStreamSelect').value;
+  var body=document.getElementById('saBody');
+  if(!cls||!subj){showToast('Pick a class and a subject first.','warning');return;}
+  SA.busy=true;body.innerHTML='<div class="sa-empty">⏳ Loading marks for '+escapeHtml(subj)+' — '+escapeHtml(cls)+'…</div>';
+  try{
+    var students=await saFetch(cls,force);
+    saFillStreams(students);
+    if(stream&&document.getElementById('saStreamSelect').value!==stream)stream='';
+    /* Same subject in the teacher's other classes */
+    var sameSubj=(teacherInfo.assignments||[]).filter(function(a){return saNorm(a.subject)===saNorm(subj);}).map(function(a){return a.class;}).filter(function(v,i,arr){return arr.indexOf(v)===i;});
+    var otherClasses=[];
+    if(sameSubj.length>1){
+      var lists=await Promise.all(sameSubj.map(function(c){return (c===cls?Promise.resolve(students):saFetch(c,force)).catch(function(){return null;});}));
+      sameSubj.forEach(function(c,i){
+        if(!lists[i])return;var isA=isALevelClass(c),p=saPassMark(isA),mk=[];
+        lists[i].forEach(function(s){var k=saSubjectKey(s.scores||{},subj),m=k?saMark(s.scores[k],subj,isA):null;if(m)mk.push(m.mark);});
+        var s6=saStats(mk);otherClasses.push({cls:c,n:s6.n,mean:s6.mean,max:s6.max,pass:mk.filter(function(v){return v>=p;}).length});
+      });
+    }
+    SA.last=saCompute(students,cls,subj,stream,otherClasses);
+    saRender(SA.last);
+    loadClassPhotosIntoCache(cls).then(function(){refreshTeacherPhotos(cls);});
+  }catch(e){
+    body.innerHTML='<div class="sa-empty sa-error">'+escapeHtml(e.message)+'</div>';SA.last=null;
+  }finally{SA.busy=false;}
+}
+
+/* ---------- Render ---------- */
+function saGradeBadge(g){return g?'<span class="sa-grade" style="background:'+(SA_GCOL[g]||'#888')+'">'+escapeHtml(g)+'</span>':'—';}
+function saTableHtml(t,cls){
+  var photo=!!t.learners,after=t.photoAfter===undefined?0:t.photoAfter;
+  if(!t.body.length)return '<div class="sa-card"><h4>'+escapeHtml(t.title)+'</h4><div class="sa-muted">'+escapeHtml(t.empty||'Nothing to show.')+'</div></div>';
+  var gi=t.head.indexOf('Grade');
+  var head=t.head.slice();if(photo)head.splice(after+1,0,'Photo');
+  var h='<div class="sa-card"><h4>'+escapeHtml(t.title)+'</h4>'+(t.note?'<div class="sa-muted" style="margin-bottom:6px">'+escapeHtml(t.note)+'</div>':'')+'<div class="table-wrap"><table class="data-table sa-table"><thead><tr>'+head.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+  t.body.forEach(function(row,i){
+    var cells=row.map(function(c,j){return '<td>'+(j===gi?saGradeBadge(c):escapeHtml(c))+'</td>';});
+    if(photo&&t.learners[i])cells.splice(after+1,0,'<td>'+photoCell(t.learners[i],cls)+'</td>');
+    h+='<tr>'+cells.join('')+'</tr>';
+  });
+  return h+'</tbody></table></div></div>';
+}
+function saChartBox(id,title,wide){return '<div class="sa-card'+(wide?' sa-wide':'')+'"><h4>'+escapeHtml(title)+'</h4><div class="sa-chart-box"><canvas id="'+id+'"></canvas></div></div>';}
+function saKpi(icon,val,label,cls){return '<div class="stat-card '+(cls||'')+'"><div class="stat-icon">'+icon+'</div><div class="stat-number">'+escapeHtml(val)+'</div><div class="stat-label">'+escapeHtml(label)+'</div></div>';}
+function saTbl(r,id){return r.tables.filter(function(t){return t.id===id;})[0];}
+
+function saRender(r){
+  saDestroyCharts();
+  var body=document.getElementById('saBody'),n=r.assessed.length;
+  var title=escapeHtml(r.subj)+' — '+escapeHtml(r.cls)+(r.stream?' ('+escapeHtml(r.stream)+')':'');
+  if(!n){body.innerHTML='<div class="sa-empty">No marks have been posted for '+title+' yet. Post marks under <strong>Submit Results</strong>, then come back.</div>';return;}
+  var top=r.assessed[0],low=r.assessed[n-1];
+  var h='<h3 class="sa-heading">🔬 '+title+'</h3>';
+  h+='<div class="stats-grid">'
+    +saKpi('👨‍🎓',n+' / '+r.total,'Learners with marks')
+    +saKpi('📊',r.stats.mean+' ('+saGrade(r.stats.mean,r.isA)+')','Average /100','info')
+    +saKpi('✅',Math.round(r.passed*100/n)+'%','Pass rate (≥ '+r.pass+')','success')
+    +saKpi('🏆',r.stats.max,'Highest — '+top.name,'success')
+    +saKpi('🔻',r.stats.min,'Lowest — '+low.name,'danger')
+    +saKpi('⚖️',r.stats.median,'Middle mark')
+    +saKpi('↔️',r.stats.sd,'Spread of marks','warning')
+    +saKpi('📝',r.missingCount+(r.noMarks.length?' + '+r.noMarks.length:''),'Missing marks'+(r.noMarks.length?' + no marks':''),r.missingCount?'danger':'success')
+    +'</div>';
+  h+='<div class="info-box"><div class="info-title">💡 Key findings</div><ul class="sa-insights">'+r.insights.map(function(t){return '<li>'+escapeHtml(t)+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="sa-grid">'
+    +saChartBox('saChGrades','Grade distribution')
+    +saChartBox('saChBands','How marks are spread (number of learners)')
+    +saChartBox('saChAssess',r.isA?'Average per paper (/100)':'Average per assessment (AOIs /20, EOT /80)')
+    +(r.isSub?'':saChartBox('saChScatter',r.isA?'Paper 1 vs Paper 2 for each learner':'AOI average (/20) vs EOT (/80) for each learner'))
+    +saChartBox('saChRank','Every learner\'s '+(r.isA?'average':'total')+' (red = below pass mark)',true)
+    +(r.subjects.length>1?saChartBox('saChSubjects','This subject vs other subjects in '+r.cls):'')
+    +(r.sexes.length?saChartBox('saChSex','Boys vs girls'):'')
+    +(r.streams.length?saChartBox('saChStreams','Streams compared'):'')
+    +(r.otherClasses.length>1?saChartBox('saChClasses',r.subj+' across your classes'):'')
+    +(r.progress.length?saChartBox('saChProgress','Change from first to latest AOI (number of learners)'):'')
+    +'</div>';
+  h+='<div class="sa-grid">'+saTableHtml(saTbl(r,'top'),r.cls)+saTableHtml(saTbl(r,'bottom'),r.cls)+'</div>';
+  h+=saTableHtml(saTbl(r,'assess'),r.cls);
+  h+=saTableHtml(saTbl(r,'support'),r.cls);
+  if(!r.isA)h+='<div class="sa-grid">'+saTableHtml(saTbl(r,'improved'),r.cls)+saTableHtml(saTbl(r,'declined'),r.cls)+'</div>';
+  if(!r.isSub)h+='<div class="sa-grid">'+saTableHtml(saTbl(r,'exam'),r.cls)+saTableHtml(saTbl(r,'cw'),r.cls)+'</div>';
+  h+='<div class="sa-grid">'+saTableHtml(saTbl(r,'weaker'),r.cls)+saTableHtml(saTbl(r,'stronger'),r.cls)+'</div>';
+  ['sex','streams','classes','subjects'].forEach(function(id){var t=saTbl(r,id);if(t)h+=saTableHtml(t,r.cls);});
+  h+=saTableHtml(saTbl(r,'missing'),r.cls);
+  h+=saTableHtml(saTbl(r,'ranking'),r.cls);
+  body.innerHTML=h;
+  saDrawCharts(r);
+}
+function saDestroyCharts(){SA.charts.forEach(function(c){try{c.destroy();}catch(e){}});SA.charts=[];SA.chartTitles=[];}
+function saChart(id,cfg){
+  var el=document.getElementById(id);if(!el||typeof Chart==='undefined')return;
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false},cfg.options||{});
+  SA.charts.push(new Chart(el.getContext('2d'),cfg));
+  SA.chartTitles.push(el.closest('.sa-card').querySelector('h4').textContent);
+}
+function saDrawCharts(r){
+  var gk=['A','B','C','D','E','F'].filter(function(g){return r.grades[g]>0;});
+  saChart('saChGrades',{type:'doughnut',data:{labels:gk.map(function(g){return 'Grade '+g;}),datasets:[{data:gk.map(function(g){return r.grades[g];}),backgroundColor:gk.map(function(g){return SA_GCOL[g];})}]},options:{plugins:{legend:{position:'right'}}}});
+  saChart('saChBands',{type:'bar',data:{labels:['0–9','10–19','20–29','30–39','40–49','50–59','60–69','70–79','80–89','90–100'],datasets:[{label:'Learners',data:r.bands,backgroundColor:r.bands.map(function(_,i){return i*10+9<r.pass?'#c1121f':'#004085';}),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  var pa=r.postedAss;
+  if(r.isA){
+    saChart('saChAssess',{type:'bar',data:{labels:pa.map(function(a){return a.label;}),datasets:[{label:'Average',data:pa.map(function(a){return a.mean;}),backgroundColor:'#004085',borderRadius:6},{label:'Highest',data:pa.map(function(a){return a.max2;}),backgroundColor:'#1a8a4a',borderRadius:6},{label:'Lowest',data:pa.map(function(a){return a.min;}),backgroundColor:'#c1121f',borderRadius:6}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+  }else{
+    var lab=pa.map(function(a){return a.label;});
+    saChart('saChAssess',{type:'bar',data:{labels:lab,datasets:[
+      {label:'AOI average (/20)',data:pa.map(function(a){return a.key==='eot'?null:a.mean;}),backgroundColor:'#004085',borderRadius:6,yAxisID:'y'},
+      {label:'EOT average (/80)',data:pa.map(function(a){return a.key==='eot'?a.mean:null;}),backgroundColor:'#e85d04',borderRadius:6,yAxisID:'y1'}]},
+      options:{scales:{y:{beginAtZero:true,max:20,position:'left',title:{display:true,text:'AOI /20'}},y1:{beginAtZero:true,max:80,position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'EOT /80'}},x:{stacked:true}}}});
+  }
+  if(!r.isSub){
+    saChart('saChScatter',{type:'scatter',data:{datasets:[{label:'Learners',data:r.gaps.map(function(g){return {x:g.cw,y:g.ex,name:g.l.name};}),backgroundColor:'rgba(0,64,133,.7)',pointRadius:5}]},
+      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw.name+': '+c.raw.x+' / '+c.raw.y;}}}},scales:{x:{min:0,max:r.isA?100:20,title:{display:true,text:r.isA?'Paper 1':'AOI average /20'}},y:{min:0,max:r.isA?100:80,title:{display:true,text:r.isA?'Paper 2':'EOT /80'}}}}});
+  }
+  var many=r.assessed.length>30;
+  saChart('saChRank',{type:'bar',data:{labels:r.assessed.map(function(l){return l.name;}),datasets:[
+    {type:'line',label:'Pass mark ('+r.pass+')',data:r.assessed.map(function(){return r.pass;}),borderColor:'#e85d04',borderDash:[6,4],pointRadius:0,borderWidth:2},
+    {label:r.isA?'Average':'Total',data:r.assessed.map(function(l){return l.mark;}),backgroundColor:r.assessed.map(function(l){return l.mark<r.pass?'#c1121f':'#1a8a4a';}),borderRadius:3}]},
+    options:{scales:{y:{beginAtZero:true,max:100},x:{ticks:{display:!many,autoSkip:false,maxRotation:70,minRotation:40,font:{size:10}}}}}});
+  if(r.subjects.length>1){var me=saNorm(r.subj);
+    saChart('saChSubjects',{type:'bar',data:{labels:r.subjects.map(function(s){return s.name;}),datasets:[{label:'Average',data:r.subjects.map(function(s){return s.mean;}),backgroundColor:r.subjects.map(function(s){return s.norm===me?'#004085':'#adb5bd';}),borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:100}}}});}
+  if(r.sexes.length)saChart('saChSex',{type:'bar',data:{labels:r.sexes.map(function(x){return x.label;}),datasets:[{label:'Average',data:r.sexes.map(function(x){return x.mean;}),backgroundColor:'#004085',borderRadius:6},{label:'Pass rate %',data:r.sexes.map(function(x){return Math.round(x.pass*100/x.n);}),backgroundColor:'#1a8a4a',borderRadius:6}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+  if(r.streams.length)saChart('saChStreams',{type:'bar',data:{labels:r.streams.map(function(x){return x.name;}),datasets:[{label:'Average',data:r.streams.map(function(x){return x.mean;}),backgroundColor:'#004085',borderRadius:6},{label:'Pass rate %',data:r.streams.map(function(x){return Math.round(x.pass*100/x.n);}),backgroundColor:'#1a8a4a',borderRadius:6}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+  if(r.otherClasses.length>1)saChart('saChClasses',{type:'bar',data:{labels:r.otherClasses.map(function(c){return c.cls;}),datasets:[{label:'Average',data:r.otherClasses.map(function(c){return c.mean;}),backgroundColor:r.otherClasses.map(function(c){return c.cls===r.cls?'#004085':'#adb5bd';}),borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+  if(r.progress.length){
+    var steady=r.progress.length-r.improved.length-r.declined.length;
+    saChart('saChProgress',{type:'bar',data:{labels:['Improved','Same','Dropped'],datasets:[{label:'Learners',data:[r.improved.length,steady,r.declined.length],backgroundColor:['#1a8a4a','#adb5bd','#c1121f'],borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  }
+}
+
+/* ---------- Downloads ---------- */
+function saFileName(r,ext){return ('Subject_Analysis_'+r.subj+'_'+r.cls+(r.stream?'_'+r.stream:'')).replace(/[^a-zA-Z0-9._-]+/g,'_')+'.'+ext;}
+function saSchoolName(){return schoolSettings['School Name']||schoolSettings.schoolName||getActiveSchool()||'School';}
+async function saDownloadPDF(){
+  var r=SA.last;
+  if(!r||!r.assessed.length){showToast('Run the analysis first.','warning');return;}
+  if(!window.jspdf?.jsPDF){showToast('PDF tools have not loaded. Check your connection and try again.','error');return;}
+  showToast('Preparing PDF…','info');
+  try{
+    var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,M=12;
+    if(typeof doc.autoTable!=='function')throw new Error('PDF tools have not loaded. Check your connection and try again.');
+    var badge='';try{badge=(await teacherExportPhotos({cls:r.cls,rows:[]}))[0]||'';}catch(e){}
+    if(badge)doc.addImage(badge,'JPEG',W-M-14,8,14,16);
+    doc.setFontSize(15);doc.setTextColor(0,40,85);doc.text(String(saSchoolName()),M,15);
+    doc.setFontSize(12);doc.text('Deep Subject Analysis — '+r.subj+' — '+r.cls+(r.stream?' ('+r.stream+')':''),M,22);
+    doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text('Teacher: '+(teacherInfo?.name||'')+'   ·   '+new Date().toLocaleDateString()+'   ·   '+(r.isA?'Mark = average of papers':'Total = average of AOIs (/20) + EOT (/80)'),M,28);
+    var n=r.assessed.length;
+    doc.autoTable({startY:32,margin:{left:M,right:M},theme:'grid',styles:{fontSize:8,halign:'center'},headStyles:{fillColor:[0,64,133]},
+      head:[['Learners with marks','Average /100','Pass rate','Highest','Lowest','Middle mark','Spread','Missing marks']],
+      body:[[n+' / '+r.total,r.stats.mean+' ('+saGrade(r.stats.mean,r.isA)+')',Math.round(r.passed*100/n)+'%',r.stats.max+' — '+r.assessed[0].name,r.stats.min+' — '+r.assessed[n-1].name,r.stats.median,r.stats.sd,r.missingCount]]});
+    var y=doc.lastAutoTable.finalY+7;
+    doc.setFontSize(11);doc.setTextColor(0,64,133);doc.text('Key findings',M,y);y+=5;
+    doc.setFontSize(9);doc.setTextColor(30,30,30);
+    r.insights.forEach(function(t){var lines=doc.splitTextToSize('• '+t,W-2*M);if(y+lines.length*4.2>H-M){doc.addPage();y=M+4;}doc.text(lines,M,y);y+=lines.length*4.2+0.6;});
+    /* Charts, two per row */
+    var cw=(W-2*M-8)/2,ch=72,col=0;y+=4;
+    SA.charts.forEach(function(c,i){
+      var img;try{var tc=document.createElement('canvas');tc.width=c.canvas.width;tc.height=c.canvas.height;var tx=tc.getContext('2d');tx.fillStyle='#ffffff';tx.fillRect(0,0,tc.width,tc.height);tx.drawImage(c.canvas,0,0);img=tc.toDataURL('image/jpeg',0.9);}catch(e){return;}
+      if(col===0&&y+ch+8>H-M){doc.addPage();y=M;}
+      var x=M+col*(cw+8);
+      doc.setFontSize(9);doc.setTextColor(0,64,133);doc.text(SA.chartTitles[i]||'',x,y+3);
+      var ratio=c.canvas.width/c.canvas.height,w=cw,h2=w/ratio;if(h2>ch){h2=ch;w=h2*ratio;}
+      doc.addImage(img,'JPEG',x,y+5,w,h2);
+      col++;if(col===2){col=0;y+=ch+10;}
+    });
+    if(col===1)y+=ch+10;
+    var order=['assess','top','bottom','support','improved','declined','exam','cw','weaker','stronger','sex','streams','classes','subjects','missing','ranking'];
+    order.forEach(function(id){
+      var t=saTbl(r,id);if(!t)return;
+      if(y>H-40){doc.addPage();y=M;}
+      doc.setFontSize(11);doc.setTextColor(0,64,133);doc.text(t.title,M,y+4);
+      if(!t.body.length){doc.setFontSize(9);doc.setTextColor(110,110,110);doc.text(t.empty||'Nothing to show.',M,y+10);y+=16;return;}
+      doc.autoTable({startY:y+7,margin:{left:M,right:M,top:M,bottom:M},head:[t.head],body:t.body,theme:'striped',styles:{fontSize:id==='ranking'?7:8,cellPadding:1.6},headStyles:{fillColor:[0,64,133]},rowPageBreak:'avoid'});
+      y=doc.lastAutoTable.finalY+8;
+    });
+    var pages=doc.getNumberOfPages();
+    for(var p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text('Page '+p+' of '+pages,W-M,H-5,{align:'right'});}
+    doc.save(saFileName(r,'pdf'));
+    showToast('✅ PDF downloaded','success');
+  }catch(e){showToast(e.message||'Could not make the PDF.','error');}
+}
+function saDownloadExcel(){
+  var r=SA.last;
+  if(!r||!r.assessed.length){showToast('Run the analysis first.','warning');return;}
+  var esc=function(v){return escapeHtml(v===null||v===undefined?'':v);},n=r.assessed.length;
+  var tbl=function(title,head,body){return '<table border="1"><tr><td colspan="'+head.length+'" style="background:#004085;color:#fff;font-weight:bold">'+esc(title)+'</td></tr><tr>'+head.map(function(x){return '<th style="background:#cce5ff">'+esc(x)+'</th>';}).join('')+'</tr>'+body.map(function(row){return '<tr>'+row.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</table><br/>';};
+  var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
+  h+='<h2>'+esc(saSchoolName())+'</h2><h3>Deep Subject Analysis — '+esc(r.subj)+' — '+esc(r.cls)+(r.stream?' ('+esc(r.stream)+')':'')+'</h3><p>Teacher: '+esc(teacherInfo?.name||'')+' · '+esc(new Date().toLocaleDateString())+'</p>';
+  h+=tbl('Summary',['Measure','Value'],[['Learners with marks',n+' / '+r.total],['Average /100',r.stats.mean+' ('+saGrade(r.stats.mean,r.isA)+')'],['Pass mark',r.pass],['Passed',r.passed+' ('+Math.round(r.passed*100/n)+'%)'],['Highest',r.stats.max+' — '+r.assessed[0].name],['Lowest',r.stats.min+' — '+r.assessed[n-1].name],['Middle mark',r.stats.median],['Spread',r.stats.sd],['Missing marks',r.missingCount]].concat(['A','B','C','D','E'].map(function(g){return ['Grade '+g,r.grades[g]||0];})));
+  h+=tbl('Key findings',['Finding'],r.insights.map(function(t){return [t];}));
+  r.tables.forEach(function(t){h+=t.body.length?tbl(t.title,t.head,t.body):tbl(t.title,['Note'],[[t.empty||'Nothing to show.']]);});
+  h+='</body></html>';
+  var blob=new Blob(['\ufeff'+h],{type:'application/vnd.ms-excel'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=saFileName(r,'xls');document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  showToast('✅ Excel file downloaded','success');
+}
+
+/* ============ STUDENTS TAB ============ */
+async function loadStudentsForTab(){
+  var cls = document.getElementById('studentsClassSelect')?.value;
+  var body = document.getElementById('studentsBody');
+  teacherVisibleStudents=[];teacherVisibleStudentsClass=cls;
+  if(!cls){ body.innerHTML = '<p style="color:#999;text-align:center;padding:20px">Select a class.</p>'; return; }
+  var sheetId = getClassSheetId(cls);
+  if(!sheetId){ body.innerHTML = '<p style="color:#999;text-align:center;padding:20px">Sheet not configured.</p>'; return; }
+  body.innerHTML = '<p style="color:#999;text-align:center;padding:20px">Loading…</p>';
+  try{
+    var r = await api({action:'getStudents', sheetId: sheetId, school: getActiveSchool(), className: cls});
+    if(document.getElementById('studentsClassSelect').value!==cls)return;
+    if(!r?.success)throw new Error(r?.message||'Unable to load learners.');
+    var students = (r?.data?.students || []).map(normalizeStudent);
+    teacherVisibleStudents=students;
+    loadClassPhotosIntoCache(cls).then(function(){refreshTeacherPhotos(cls);});
+    if(students.length === 0){ body.innerHTML = '<p style="color:#999;text-align:center;padding:20px">No students.</p>'; return; }
+    var h = '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Photo</th><th>ID</th><th>Name</th><th>Sex</th><th>Stream</th><th>Residence</th><th>Parent</th><th>Phone</th></tr></thead><tbody>';
+    students.forEach(function(s,i){
+      h += '<tr><td>'+(i+1)+'</td><td>'+photoCell(s,cls)+'</td><td>'+escapeHtml(s.studentId||'')+'</td><td>'+escapeHtml(s.studentName||'')+'</td><td>'+escapeHtml(s.sex||'')+'</td><td>'+escapeHtml(s.stream||'')+'</td><td>'+escapeHtml(s.residence||'')+'</td><td>'+escapeHtml(s.parentName||'')+'</td><td>'+escapeHtml(s.parentPhone||'')+'</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    body.innerHTML = h;
+  } catch(e){
+    body.innerHTML = '<p style="color:#c1121f;text-align:center;padding:20px">' + e.message + '</p>';
+  }
+}
+
+/* ============================================================
+   SCORE SUBMISSION — AOI-driven form
+   ============================================================ */
+function trEnforceMax(inputEl, maxVal){
+  var v = parseFloat(inputEl.value);
+  if(isNaN(v)) return;
+  if(v > maxVal){
+    inputEl.value = maxVal;
+    inputEl.style.borderColor = '#c1121f';
+    inputEl.style.background = '#fff5f5';
+    showToast('Maximum for this field is ' + maxVal + '.', 'warning');
+    setTimeout(function(){ inputEl.style.borderColor=''; inputEl.style.background=''; }, 1500);
+  }
+  if(v < 0) inputEl.value = 0;
+}
+
+function trPopulateSubjects(classVal){
+  var subs = teacherInfo.assignments
+    .filter(function(a){ return a.class === classVal; })
+    .map(function(a){ return a.subject; })
+    .filter(function(v,i,arr){ return arr.indexOf(v) === i; });
+
+  var oSub = document.getElementById('trScoreSubjectOLevel');
+  var aSub = document.getElementById('trScoreSubjectALevel');
+  var opts = '<option value="">Select subject…</option>' + subs.map(function(s){
+    return '<option>' + escapeHtml(s) + '</option>';
+  }).join('');
+  if(oSub) oSub.innerHTML = opts;
+  if(aSub) aSub.innerHTML = opts;
+  if(subs.length === 0){
+    var msg = '<option value="">No subjects assigned for this class</option>';
+    if(oSub) oSub.innerHTML = msg;
+    if(aSub) aSub.innerHTML = msg;
+  }
+}
+
+function trUpdateScoreClassInfo(){
+  var cls = document.getElementById('trScoreClassSelect')?.value;
+  var info = document.getElementById('trScoreClassInfo');
+  var lvl = document.getElementById('trLevelDisplay');
+  if(!cls){ if(info) info.textContent = 'Select a class'; if(lvl) lvl.textContent = ''; return; }
+  var level = isOLevelClass(cls) ? '📘 O-Level' : isALevelClass(cls) ? '📗 A-Level' : '';
+  if(info) info.innerHTML = '<strong>' + escapeHtml(cls) + '</strong>';
+  if(lvl) lvl.textContent = '📌 ' + level;
+  trPopulateSubjects(cls);
+}
+
+function trSetScoreLevel(level){
+  trCurrentScoreLevel = level;
+  var oBtn = document.getElementById('trLevelOLevel');
+  var aBtn = document.getElementById('trLevelALevel');
+  if(level === 'olevel'){
+    if(oBtn){ oBtn.style.background = 'linear-gradient(135deg,var(--student-dark),var(--student))'; oBtn.style.color = '#fff'; }
+    if(aBtn){ aBtn.style.background = 'none'; aBtn.style.color = '#666'; }
+    document.getElementById('trOlevelScoreEntry').style.display = 'block';
+    document.getElementById('trAlevelScoreEntry').style.display = 'none';
+  } else {
+    if(aBtn){ aBtn.style.background = 'linear-gradient(135deg,var(--student-dark),var(--student))'; aBtn.style.color = '#fff'; }
+    if(oBtn){ oBtn.style.background = 'none'; oBtn.style.color = '#666'; }
+    document.getElementById('trOlevelScoreEntry').style.display = 'none';
+    document.getElementById('trAlevelScoreEntry').style.display = 'block';
+  }
+  trRenderScoreTable();
+  trLoadStudents();
+}
+
+function trUpdateScoreEntryMode(){
+  var cls = document.getElementById('trScoreClassSelect')?.value;
+  var isO = isOLevelClass(cls), isA = isALevelClass(cls);
+  document.getElementById('trOlevelScoreEntry').style.display = isO ? 'block' : 'none';
+  document.getElementById('trAlevelScoreEntry').style.display = isA ? 'block' : 'none';
+  if(isO) trCurrentScoreLevel = 'olevel';
+  else if(isA) trCurrentScoreLevel = 'alevel';
+  trSetScoreLevel(trCurrentScoreLevel);
+}
+
+/* Read checkbox state → trEnabledAOIs[] and trEnabledEOT */
+function trSyncAoiTogglesFromCheckboxes(){
+  var c1 = document.getElementById('trChkAOI1');
+  var c2 = document.getElementById('trChkAOI2');
+  var c3 = document.getElementById('trChkAOI3');
+  var c4 = document.getElementById('trChkAOI4');
+  var ce = document.getElementById('trChkEOT');
+
+  trEnabledAOIs = [];
+  if(c1 && c1.checked) trEnabledAOIs.push('aoi1');
+  if(c2 && c2.checked) trEnabledAOIs.push('aoi2');
+  if(c3 && c3.checked) trEnabledAOIs.push('aoi3');
+  if(c4 && c4.checked) trEnabledAOIs.push('aoi4');
+  trEnabledEOT = !!(ce && ce.checked);
+}
+
+/* Show/hide max fields + rebuild score table whenever a tick changes */
+function trUpdateOLevelExamDisplay(){
+  trSyncAoiTogglesFromCheckboxes();
+
+  var map = {
+    aoi1:'trAoi1MaxContainer',
+    aoi2:'trAoi2MaxContainer',
+    aoi3:'trAoi3MaxContainer',
+    aoi4:'trAoi4MaxContainer'
+  };
+  ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){
+    var el = document.getElementById(map[k]);
+    if(el) el.style.display = trEnabledAOIs.indexOf(k) !== -1 ? 'block' : 'none';
+  });
+  var eotC = document.getElementById('trEotMaxContainer');
+  if(eotC) eotC.style.display = trEnabledEOT ? 'block' : 'none';
+
+  trRenderScoreTable();
+}
+
+function trUpdateALevelPaperDisplay(){
+  var ps = document.getElementById('trPaperSelectionALevel')?.value || 'both';
+  var p1C = document.getElementById('trPaper1MaxContainer');
+  var p2C = document.getElementById('trPaper2MaxContainer');
+  if(ps === 'paper1'){ if(p1C) p1C.style.display='block'; if(p2C) p2C.style.display='none'; }
+  else if(ps === 'paper2'){ if(p1C) p1C.style.display='none'; if(p2C) p2C.style.display='block'; }
+  else { if(p1C) p1C.style.display='block'; if(p2C) p2C.style.display='block'; }
+  trRenderScoreTable();
+}
+
+function trUpdateALevelWeight(){
+  var subj = document.getElementById('trScoreSubjectALevel')?.value;
+  var wSel = document.getElementById('trSubjectWeightALevel');
+  if(!wSel) return;
+  wSel.value = trIsSubsidiarySubject(subj) ? '1' : '3';
+}
+
+async function trLoadStudents(){
+  var cls = document.getElementById('trScoreClassSelect')?.value;
+  var school = getActiveSchool();
+  trHideScorePhoto();trScoreRows=[];trStudentList=[];
+  var tbody = document.getElementById('trScoreTableBody');
+  if(!cls){ if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px">⏳ Select a class.</td></tr>'; return; }
+  var sheetId = getClassSheetId(cls);
+  if(!sheetId){ if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px">❌ Class sheet not configured.</td></tr>'; return; }
+  if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px">⏳ Loading students…</td></tr>';
+  try{
+    var r = await api({action:'getStudents', sheetId: sheetId, school: school, className: cls});
+    if(r && r.success && r.data){
+      if(document.getElementById('trScoreClassSelect').value!==cls)return;
+      trStudentList = (r.data.students || []).map(normalizeStudent);
+      loadClassPhotosIntoCache(cls).then(function(){refreshTeacherPhotos(cls);});
+      trScoreRows = trStudentList.map(function(s){
+        return Object.assign({}, s, {aoi1:'',aoi2:'',aoi3:'',aoi4:'',eot:'',paper1:'',paper2:''});
+      });
+      trRenderScoreTable();
+    } else {
+      if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px">❌ ' + (r.message || 'Unable to load students') + '</td></tr>';
+    }
+  } catch(e){
+    if(tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;padding:30px">❌ ' + e.message + '</td></tr>';
+  }
+}
+
+/* Rebuild header + rows based on current tick state */
+function trRenderScoreTable(){
+  var tbody = document.getElementById('trScoreTableBody');
+  var thead = document.getElementById('trScoreTableHead');
+  if(!tbody || !thead) return;
+
+  // Header
+  var hh = '<th>Photo</th><th>ID</th><th>Name</th>';
+  if(trCurrentScoreLevel === 'olevel'){
+    if(trEnabledAOIs.indexOf('aoi1') !== -1) hh += '<th>AOI 1</th>';
+    if(trEnabledAOIs.indexOf('aoi2') !== -1) hh += '<th>AOI 2</th>';
+    if(trEnabledAOIs.indexOf('aoi3') !== -1) hh += '<th>AOI 3</th>';
+    if(trEnabledAOIs.indexOf('aoi4') !== -1) hh += '<th>AOI 4</th>';
+    if(trEnabledEOT) hh += '<th>EOT</th>';
+  } else {
+    var ps = document.getElementById('trPaperSelectionALevel')?.value || 'both';
+    if(ps === 'both' || ps === 'paper1') hh += '<th>Paper 1</th>';
+    if(ps === 'both' || ps === 'paper2') hh += '<th>Paper 2</th>';
+  }
+  hh += '<th>Average %</th>';
+  thead.innerHTML = hh;
+
+  var q = (document.getElementById('trScoreSearchInput')?.value || '').toLowerCase();
+  var filtered = q ? trScoreRows.filter(function(s){
+    return (s.studentId||'').toLowerCase().includes(q) || (s.studentName||'').toLowerCase().includes(q);
+  }) : trScoreRows;
+
+  if(filtered.length === 0){
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;padding:30px">No students loaded.</td></tr>';
+    return;
+  }
+
+  var aoiMaxes = {
+    aoi1: parseFloat(document.getElementById('trAoi1Max')?.value) || 20,
+    aoi2: parseFloat(document.getElementById('trAoi2Max')?.value) || 20,
+    aoi3: parseFloat(document.getElementById('trAoi3Max')?.value) || 20,
+    aoi4: parseFloat(document.getElementById('trAoi4Max')?.value) || 20
+  };
+  var eotMax = parseFloat(document.getElementById('trEotMax')?.value) || 80;
+  var p1Max = parseFloat(document.getElementById('trPaper1Max')?.value) || 100;
+  var p2Max = parseFloat(document.getElementById('trPaper2Max')?.value) || 100;
+  var paperSel = document.getElementById('trPaperSelectionALevel')?.value || 'both';
+
+  var h = '';
+  filtered.forEach(function(s){
+    var idx = trScoreRows.indexOf(s);
+    h += '<tr>' + '<td>'+photoCell(s,document.getElementById('trScoreClassSelect').value)+'</td>'+
+      '<td style="font-weight:600;font-size:12px">' + escapeHtml(s.studentId||'') + '</td>' +
+      '<td>' + escapeHtml(s.studentName||'') + '</td>';
+
+    if(trCurrentScoreLevel === 'olevel'){
+      ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){
+        if(trEnabledAOIs.indexOf(k) === -1) return;
+        var m = aoiMaxes[k];
+        h += '<td><input type="number" id="trScore_'+k+'_'+idx+'" value="'+(s[k]??'')+'" min="0" max="'+m+'" step="0.5" onfocus="trShowScorePhoto('+idx+',this)" oninput="trEnforceMax(this,'+m+');trUpdateScore('+idx+')" onchange="trUpdateScore('+idx+')" /></td>';
+      });
+      if(trEnabledEOT){
+        h += '<td><input type="number" id="trScore_eot_'+idx+'" value="'+(s.eot??'')+'" min="0" max="'+eotMax+'" step="0.5" onfocus="trShowScorePhoto('+idx+',this)" oninput="trEnforceMax(this,'+eotMax+');trUpdateScore('+idx+')" onchange="trUpdateScore('+idx+')" /></td>';
+      }
+    } else {
+      if(paperSel === 'both' || paperSel === 'paper1'){
+        h += '<td><input type="number" id="trScore_paper1_'+idx+'" value="'+(s.paper1??'')+'" min="0" max="'+p1Max+'" step="0.5" onfocus="trShowScorePhoto('+idx+',this)" oninput="trEnforceMax(this,'+p1Max+');trUpdateScore('+idx+')" onchange="trUpdateScore('+idx+')" /></td>';
+      }
+      if(paperSel === 'both' || paperSel === 'paper2'){
+        h += '<td><input type="number" id="trScore_paper2_'+idx+'" value="'+(s.paper2??'')+'" min="0" max="'+p2Max+'" step="0.5" onfocus="trShowScorePhoto('+idx+',this)" oninput="trEnforceMax(this,'+p2Max+');trUpdateScore('+idx+')" onchange="trUpdateScore('+idx+')" /></td>';
+      }
+    }
+
+    h += '<td style="font-weight:600;color:var(--student)" id="trAvg_'+idx+'">—</td></tr>';
+  });
+  tbody.innerHTML = h;
+
+  // fill initial averages
+  trScoreRows.forEach(function(_, i){ trUpdateScore(i); });
+}
+
+function trComputeAverageDisplay(row){
+  if(trCurrentScoreLevel === 'olevel'){
+    var aoiMaxes = {
+      aoi1: parseFloat(document.getElementById('trAoi1Max')?.value) || 20,
+      aoi2: parseFloat(document.getElementById('trAoi2Max')?.value) || 20,
+      aoi3: parseFloat(document.getElementById('trAoi3Max')?.value) || 20,
+      aoi4: parseFloat(document.getElementById('trAoi4Max')?.value) || 20
+    };
+    var eotMax = parseFloat(document.getElementById('trEotMax')?.value) || 80;
+    var aoiVals = [];
+    ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){
+      if(trEnabledAOIs.indexOf(k) === -1) return;
+      var v = parseFloat(row[k]);
+      if(!isNaN(v)) aoiVals.push((v/aoiMaxes[k])*100);
+    });
+    var pcts = [];
+    if(aoiVals.length>0) pcts.push(aoiVals.reduce(function(a,b){return a+b;},0)/aoiVals.length);
+    if(trEnabledEOT){
+      var eot = parseFloat(row.eot);
+      if(!isNaN(eot)) pcts.push((eot/eotMax)*100);
+    }
+    if(pcts.length === 0) return '—';
+    return (pcts.reduce(function(a,b){return a+b;},0)/pcts.length).toFixed(1) + '%';
+  } else {
+    var p1Max = parseFloat(document.getElementById('trPaper1Max')?.value) || 100;
+    var p2Max = parseFloat(document.getElementById('trPaper2Max')?.value) || 100;
+    var ps = document.getElementById('trPaperSelectionALevel')?.value || 'both';
+    var pcts2 = [];
+    if(ps === 'both' || ps === 'paper1'){
+      var p1 = parseFloat(row.paper1);
+      if(!isNaN(p1)) pcts2.push((p1/p1Max)*100);
+    }
+    if(ps === 'both' || ps === 'paper2'){
+      var p2 = parseFloat(row.paper2);
+      if(!isNaN(p2)) pcts2.push((p2/p2Max)*100);
+    }
+    if(pcts2.length === 0) return '—';
+    return (pcts2.reduce(function(a,b){return a+b;},0)/pcts2.length).toFixed(1) + '%';
+  }
+}
+
+function trUpdateScore(i){
+  var row = trScoreRows[i];
+  if(!row) return;
+
+  if(trCurrentScoreLevel === 'olevel'){
+    ['aoi1','aoi2','aoi3','aoi4'].forEach(function(k){
+      if(trEnabledAOIs.indexOf(k) === -1) return;
+      var el = document.getElementById('trScore_'+k+'_'+i);
+      if(el) row[k] = el.value === '' ? '' : parseFloat(el.value);
+    });
+    if(trEnabledEOT){
+      var elE = document.getElementById('trScore_eot_'+i);
+      if(elE) row.eot = elE.value === '' ? '' : parseFloat(elE.value);
+    }
+  } else {
+    var elP1 = document.getElementById('trScore_paper1_'+i);
+    if(elP1) row.paper1 = elP1.value === '' ? '' : parseFloat(elP1.value);
+    var elP2 = document.getElementById('trScore_paper2_'+i);
+    if(elP2) row.paper2 = elP2.value === '' ? '' : parseFloat(elP2.value);
+  }
+  var e = document.getElementById('trAvg_'+i);
+  if(e) e.textContent = trComputeAverageDisplay(row);
+}
+
+function trFilterScoreRows(){ trRenderScoreTable(); }
+
+function trResetScoresForm(){
+  trHideScorePhoto();trFillTeacherInitials();
+  document.getElementById('trScoresForm').style.display = 'block';
+  document.getElementById('trScoreSuccess').style.display = 'none';
+  document.getElementById('trScoreClassSelect').value = '';
+  document.getElementById('trScoreTableBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:#999;padding:30px">⏳ Select a class + tick assessments.</td></tr>';
+  document.getElementById('trScoreClassInfo').textContent = 'Select a class';
+  document.getElementById('trLevelDisplay').textContent = '';
+  trScoreRows = [];
+  trStudentList = [];
+}
+
+function trIsAssigned(classVal, subjVal){
+  return teacherInfo.assignments.some(function(a){
+    return a && a.class === classVal && a.subject === subjVal;
+  });
+}
+
+async function trPostScores(e){
+  e.preventDefault();
+
+  var cls = document.getElementById('trScoreClassSelect')?.value;
+  var subj = (trCurrentScoreLevel === 'olevel'
+    ? document.getElementById('trScoreSubjectOLevel')?.value
+    : document.getElementById('trScoreSubjectALevel')?.value) || '';
+  var initials = trFillTeacherInitials();
+  trHideScorePhoto();
+  trScoreRows.forEach(function(_,idx){trUpdateScore(idx);});
+  var sheetId = getClassSheetId(cls);
+
+  if(!cls){ showToast('❌ Select a class.', 'error'); return; }
+  if(!sheetId){ showToast('❌ Class sheet not configured.', 'error'); return; }
+  if(!subj){ showToast('❌ Select a subject.', 'error'); return; }
+  if(!initials || !initials.trim()){ showToast('❌ Teacher initials required.', 'error'); return; }
+  if(!trScoreRows || trScoreRows.length === 0){ showToast('❌ No students loaded.', 'error'); return; }
+  if(!trIsAssigned(cls, subj)){ showToast('❌ Not assigned to ' + subj + ' in ' + cls, 'error'); return; }
+
+  var scores = [], has = false;
+
+  if(trCurrentScoreLevel === 'olevel'){
+    if(trEnabledAOIs.length === 0 && !trEnabledEOT){
+      showToast('❌ Tick at least one assessment (AOI 1–4 or EOT).', 'error');
+      return;
+    }
+    var aoiMaxes = {
+      aoi1: parseFloat(document.getElementById('trAoi1Max')?.value) || 20,
+      aoi2: parseFloat(document.getElementById('trAoi2Max')?.value) || 20,
+      aoi3: parseFloat(document.getElementById('trAoi3Max')?.value) || 20,
+      aoi4: parseFloat(document.getElementById('trAoi4Max')?.value) || 20
+    };
+    var eotMax = parseFloat(document.getElementById('trEotMax')?.value) || 80;
+
+    trScoreRows.forEach(function(s){
+      var entry = {studentId: s.studentId, studentName: s.studentName, teacherInitials: initials, postedBy: authSession.username, postedByName: authSession.name};
+      var any = false;
+      trEnabledAOIs.forEach(function(k){
+        var v = parseFloat(s[k]);
+        if(!isNaN(v)){
+          entry[k] = Math.round((v/aoiMaxes[k])*20*10)/10;
+          any = true;
+        }
+      });
+      if(entry.aoi1 !== undefined) entry.aoi = entry.aoi1;  // legacy mirror
+      if(trEnabledEOT){
+        var eot = parseFloat(s.eot);
+        if(!isNaN(eot)){ entry.eot = Math.round((eot/eotMax)*80*10)/10; any = true; }
+      }
+      if(!any) return;
+      has = true;
+      scores.push(entry);
+    });
+  } else {
+    var p1Max = parseFloat(document.getElementById('trPaper1Max')?.value) || 100;
+    var p2Max = parseFloat(document.getElementById('trPaper2Max')?.value) || 100;
+    var paperSel = document.getElementById('trPaperSelectionALevel')?.value || 'both';
+    var weight = document.getElementById('trSubjectWeightALevel')?.value || '3';
+
+    trScoreRows.forEach(function(s){
+      var r1 = s.paper1, r2 = s.paper2;
+      var n1 = parseFloat(r1), n2 = parseFloat(r2);
+      var h1 = !isNaN(n1) && r1 !== '' && r1 !== null && r1 !== undefined;
+      var h2 = !isNaN(n2) && r2 !== '' && r2 !== null && r2 !== undefined;
+      if(paperSel === 'paper1') h2 = false;
+      if(paperSel === 'paper2') h1 = false;
+      if(!h1 && !h2) return;
+      has = true;
+      var entry = {studentId: s.studentId, studentName: s.studentName, teacherInitials: initials, weight: weight, postedBy: authSession.username, postedByName: authSession.name};
+      if(h1) entry.paper1 = Math.round((n1/p1Max)*100*10)/10;
+      if(h2) entry.paper2 = Math.round((n2/p2Max)*100*10)/10;
+      scores.push(entry);
+    });
+  }
+
+  if(!has){ showToast('❌ Enter at least one score.', 'error'); return; }
+
+  var btn = document.getElementById('trScoreSubmitBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Submitting…'; }
+
+  try{
+    var r = await api({
+      action: 'postScoresOnly',
+      sheetId: sheetId, subject: subj, level: trCurrentScoreLevel, school: getActiveSchool(),
+      scores: JSON.stringify(scores),
+      teacherId: authSession.username,
+      teacherName: authSession.name,
+      timestamp: new Date().toISOString()
+    });
+
+    if(btn){ btn.disabled = false; btn.textContent = '📤 Submit Results'; }
+
+    if(r && r.success){
+      document.getElementById('trScoreSuccess').style.display = 'block';
+      document.getElementById('trScoresForm').style.display = 'none';
+      document.getElementById('trScoreSuccessMsg').innerHTML =
+        '📄 Tab: <strong>' + escapeHtml(r.data?.tabName || subj) + '</strong><br>' +
+        '➕ Added: ' + (r.data?.added || 0) + ' | 🔄 Updated: ' + (r.data?.updated || 0) +
+        '<br><span style="font-size:12px;color:#555">Submitted: ' +
+          (trEnabledAOIs.map(function(k){ return k.toUpperCase().replace('AOI','AOI '); }).join(', ') +
+          (trEnabledEOT ? ', EOT' : '')) +
+        '</span>';
+      showToast('✅ Posted!', 'success');
+      loadPerformanceData();
+    } else {
+      showToast('❌ ' + (r && r.message ? r.message : 'Submission failed'), 'error');
+    }
+  } catch(err){
+    if(btn){ btn.disabled = false; btn.textContent = '📤 Submit Results'; }
+    showToast('❌ ' + err.message, 'error');
+  }
+}
+
+/* Export only loaded rows; never make an empty download. */
+function teacherExportData(kind){
+  var cls=document.getElementById(kind==='scores'?'trScoreClassSelect':'studentsClassSelect').value;
+  if(!cls)throw new Error('Select a class first.');
+  var rows=kind==='scores'?trScoreRows:teacherVisibleStudents;
+  if(!rows.length || (kind==='students'&&teacherVisibleStudentsClass!==cls))throw new Error('Load learners first.');
+  if(kind==='scores')trScoreRows.forEach(function(_,i){trUpdateScore(i);});
+  var keys=kind==='scores'?(trCurrentScoreLevel==='olevel'?trEnabledAOIs.concat(trEnabledEOT?['eot']:[]):(document.getElementById('trPaperSelectionALevel').value==='paper1'?['paper1']:document.getElementById('trPaperSelectionALevel').value==='paper2'?['paper2']:['paper1','paper2'])):['sex','stream','residence','parentName','parentPhone'];
+  var labels={aoi1:'AOI 1',aoi2:'AOI 2',aoi3:'AOI 3',aoi4:'AOI 4',eot:'EOT',paper1:'Paper 1',paper2:'Paper 2',sex:'Sex',stream:'Stream',residence:'Residence',parentName:'Parent',parentPhone:'Phone'};
+  var headers=['Photo','ID','Name'].concat(keys.map(function(k){return labels[k];})).concat(kind==='scores'?['Average %']:[]);
+  var subject=kind==='scores'?document.getElementById(trCurrentScoreLevel==='olevel'?'trScoreSubjectOLevel':'trScoreSubjectALevel').value:'';
+  return {cls:cls,rows:rows,headers:headers,body:rows.map(function(s){return ['',s.studentId,s.studentName].concat(keys.map(function(k){return s[k]??'';})).concat(kind==='scores'?[trComputeAverageDisplay(s)]:[]);}),title:(kind==='scores'?'Subject Results':'Learners')+' — '+cls+(subject?' — '+subject:'')};
+}
+async function teacherExportPhotos(data){
+  await loadClassPhotosIntoCache(data.cls);refreshTeacherPhotos(data.cls);
+  var urls=data.rows.map(function(s){return learnerPhoto(s,data.cls);});
+  var badge=normalizePhotoUrl(schoolSettings['School Badge URL']||schoolSettings.schoolBadgeUrl||'');
+  return await Promise.all(urls.concat([badge]).map(function(url){return new Promise(function(resolve){
+    if(!url){resolve('');return;}
+    var img=new Image(),done=false;
+    var timer=setTimeout(function(){finish('');},12000);
+    function finish(result){if(done)return;done=true;clearTimeout(timer);resolve(result);}
+    img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+    img.onload=function(){try{var c=document.createElement('canvas');c.width=180;c.height=210;var ctx=c.getContext('2d');if(!ctx){finish('');return;}var scale=Math.max(c.width/img.width,c.height/img.height);ctx.drawImage(img,(c.width-img.width*scale)/2,(c.height-img.height*scale)*0.25,img.width*scale,img.height*scale);finish(c.toDataURL('image/jpeg',0.85));}catch(e){finish('');}};
+    img.onerror=function(){finish('');};img.src=url;
+  });}));
+}
+async function teacherBuildPDF(data){
+  if(!window.jspdf?.jsPDF)throw new Error('PDF tools have not loaded. Check your connection and try again.');
+  var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  if(typeof doc.autoTable!=='function')throw new Error('PDF tools have not loaded. Check your connection and try again.');
+  var photos=await teacherExportPhotos(data);
+  var school=schoolSettings['School Name']||schoolSettings.schoolName||getActiveSchool();
+  var badge=photos[data.rows.length];if(badge)doc.addImage(badge,'JPEG',274,10,12,14);
+  doc.setFontSize(14);doc.text(String(school),14,16);doc.setFontSize(11);doc.text(data.title,14,24);
+  doc.setFontSize(9);doc.text('Teacher: '+(teacherInfo?.name||'')+' · '+new Date().toLocaleDateString(),14,31);
+  doc.autoTable({startY:36,head:[data.headers],body:data.body,styles:{fontSize:8,cellPadding:2,minCellHeight:17},columnStyles:{0:{cellWidth:16}},margin:{top:15,bottom:15},rowPageBreak:'avoid',didDrawCell:function(cell){
+    if(cell.section==='body'&&cell.column.index===0){var image=photos[cell.row.index];if(image)doc.addImage(image,'JPEG',cell.cell.x+2,cell.cell.y+2,11,13);else doc.text('PHOTO',cell.cell.x+2,cell.cell.y+8);}
+  }});
+  return doc;
+}
+var teacherExportBusy=false;
+async function downloadTeacherForm(kind){
+  if(teacherExportBusy)return;
+  try{var data=teacherExportData(kind);teacherExportBusy=true;showToast('Preparing PDF…','info');var doc=await teacherBuildPDF(data);doc.save(data.title.replace(/[^a-zA-Z0-9._-]+/g,'_')+'.pdf');}
+  catch(e){showToast(e.message,'error');}finally{teacherExportBusy=false;}
+}
+async function printTeacherForm(kind){
+  if(teacherExportBusy)return;
+  var popup;
+  try{
+    var data=teacherExportData(kind);popup=window.open('','_blank');if(!popup)throw new Error('Allow pop-ups to print.');
+    teacherExportBusy=true;popup.document.write('<!doctype html><title>Preparing print</title><p>Preparing print…</p>');popup.document.close();
+    await loadClassPhotosIntoCache(data.cls);refreshTeacherPhotos(data.cls);
+    if(popup.closed)return;
+    var badge=normalizePhotoUrl(schoolSettings['School Badge URL']||schoolSettings.schoolBadgeUrl||'');
+    var h='<!doctype html><html><head><meta charset="UTF-8"><title>'+escapeHtml(data.title)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:11px Arial;color:var(--text);--text:#1a1a2e;--border:#e0e0e0}header{display:flex;align-items:center;gap:12px}header img{width:50px;height:50px;object-fit:contain}table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--border);padding:6px;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}td img{width:38px;height:46px;object-fit:cover;object-position:center 25%}</style></head><body><header>'+(badge?'<img referrerpolicy="no-referrer" src="'+escapeHtml(badge)+'" alt="School badge">':'')+'<div><h2>'+escapeHtml(schoolSettings['School Name']||schoolSettings.schoolName||getActiveSchool())+'</h2><h3>'+escapeHtml(data.title)+'</h3><p>'+escapeHtml(teacherInfo?.name||'')+'</p></div></header><table><thead><tr>'+data.headers.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+    data.body.forEach(function(row,i){h+='<tr>'+row.map(function(value,j){var url=j===0?learnerPhoto(data.rows[i],data.cls):'';return '<td>'+(j===0?(url?'<img referrerpolicy="no-referrer" src="'+escapeHtml(url)+'" alt="'+escapeHtml(data.rows[i].studentName)+'">':'PHOTO'):escapeHtml(value))+'</td>';}).join('')+'</tr>';});
+    popup.document.open();popup.document.write(h+'</tbody></table></body></html>');popup.document.close();
+    await Promise.all(Array.from(popup.document.images).map(function(img){return new Promise(function(resolve){if(img.complete){resolve();return;}img.onload=resolve;img.onerror=resolve;setTimeout(resolve,12000);});}));
+    if(!popup.closed){popup.focus();popup.print();}
+  }catch(e){if(popup&&!popup.closed)popup.close();showToast(e.message,'error');}finally{teacherExportBusy=false;}
+}
+
+/* ============ TIMETABLE / PROGRAM / NOTICES ============ */
+function loadTeacherTimetable(){
+  var c = document.getElementById('timetableDisplay');
+  if(!c) return;
+  var school = getActiveSchool();
+  var timetable = JSON.parse(localStorage.getItem('timetable_'+school+'_S.1_III_2026') || '{}');
+  var days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var periods = ['08:00 - 08:40','08:40 - 09:20','09:20 - 10:00','10:00 - 10:20 (Break)','10:20 - 11:00','11:00 - 11:40','11:40 - 12:20','12:20 - 13:00','13:00 - 14:00 (Lunch)','14:00 - 14:40','14:40 - 15:20','15:20 - 16:00'];
+  var html = '<table style="width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:8px;overflow:hidden;min-width:600px"><thead><tr><th style="background:#302b63;color:#fff;padding:8px">Period</th>';
+  days.forEach(function(d){ html += '<th style="background:#302b63;color:#fff;padding:8px">'+d+'</th>'; });
+  html += '</tr></thead><tbody>';
+  periods.forEach(function(p){
+    html += '<tr><td style="font-weight:600;background:#f0f4ff;color:#302b63;font-size:11px;padding:8px;border:1px solid #e0e0e0">'+p+'</td>';
+    days.forEach(function(d){
+      var key = d+'|'+p;
+      var entry = timetable[key];
+      var isMyPeriod = entry && entry.teacher && entry.teacher.toLowerCase().indexOf((authSession.name||'').toLowerCase()) !== -1;
+      var bg = isMyPeriod ? '#fff3cd' : '#fff';
+      if(entry){
+        html += '<td style="border:1px solid #e0e0e0;padding:8px;text-align:center;background:'+bg+'"><div style="font-weight:700;color:#302b63;font-size:11px">'+escapeHtml(entry.subject)+'</div><div style="font-size:10px;color:#888">'+escapeHtml(entry.teacher||'')+'</div><div style="font-size:10px;color:#555;font-style:italic">'+escapeHtml(entry.room||'')+'</div></td>';
+      } else if(p.indexOf('Break') !== -1 || p.indexOf('Lunch') !== -1){
+        html += '<td style="border:1px solid #e0e0e0;padding:8px;text-align:center;background:#fff3cd;font-weight:600;color:#856404">'+p.split(' ')[0]+'</td>';
+      } else {
+        html += '<td style="border:1px solid #e0e0e0;padding:8px;text-align:center;background:#f8f9fa;color:#ccc">—</td>';
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  c.innerHTML = html;
+}
+
+function loadTeacherProgram(){
+  var c = document.getElementById('programDisplay');
+  if(!c) return;
+  var school = getActiveSchool();
+  var program = JSON.parse(localStorage.getItem('program_'+school+'_2026') || '[]');
+  if(program.length === 0){ c.innerHTML = '<p style="color:#999;text-align:center;padding:20px">No program items yet.</p>'; return; }
+  var catIcons = {academic:'📚',sports:'⚽',religious:'🙏',meeting:'👥',holiday:'🏖️',other:'📌'};
+  var h = '<table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:8px;overflow:hidden"><thead style="background:#302b63;color:#fff"><tr><th style="padding:10px;text-align:left">Date</th><th style="padding:10px;text-align:left">Category</th><th style="padding:10px;text-align:left">Event</th><th style="padding:10px;text-align:left">Description</th></tr></thead><tbody>';
+  program.forEach(function(p){
+    h += '<tr><td style="padding:10px;border-bottom:1px solid #e0e0e0">'+escapeHtml(p.date)+'</td><td style="padding:10px;border-bottom:1px solid #e0e0e0">'+(catIcons[p.category]||'📌')+' '+escapeHtml(p.category)+'</td><td style="padding:10px;border-bottom:1px solid #e0e0e0"><strong>'+escapeHtml(p.title)+'</strong></td><td style="padding:10px;border-bottom:1px solid #e0e0e0">'+escapeHtml(p.description||'')+'</td></tr>';
+  });
+  h += '</tbody></table>';
+  c.innerHTML = h;
+}
+
+function loadTeacherNotices(){
+  var c = document.getElementById('noticesDisplay');
+  if(!c) return;
+  var school = getActiveSchool();
+  var notices = JSON.parse(localStorage.getItem('notices_'+school) || '[]');
+  if(notices.length === 0){ c.innerHTML = '<p style="color:#999;text-align:center;padding:20px">No notices posted.</p>'; return; }
+  var sorted = notices.slice().reverse();
+  var h = '';
+  sorted.forEach(function(n){
+    h += '<div style="background:#fff;border-left:4px solid #302b63;border-radius:8px;padding:12px 15px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-weight:700;color:#302b63;font-size:15px">'+escapeHtml(n.title)+'</div><div style="font-size:11px;color:#888;margin:4px 0">📅 '+escapeHtml(n.date)+' | 🎯 '+escapeHtml(n.target||'all')+'</div><div style="font-size:13px;color:#333;line-height:1.5">'+escapeHtml(n.body)+'</div></div>';
+  });
+  c.innerHTML = h;
+}
+
+/* ============ CHAT ============ */
+async function loadChatUsers(){
+  var c = document.getElementById('chatUserList');
+  if(!c) return;
+  try {
+    var r = await api({ action: 'getChatUsers', school: getActiveSchool() });
+    if(r && r.success && r.data && r.data.users) {
+      var me = authSession.username;
+      var h = '';
+      r.data.users.forEach(function(u){
+        if(u.username !== me) {
+          h += '<div class="chat-user" onclick="selectChatUser(\''+escapeHtml(u.username).replace(/'/g,"\\'")+'\')"><div class="avatar">'+escapeHtml((u.name||'?').charAt(0))+'</div><div><b>'+escapeHtml(u.name)+'</b><div style="font-size:11px;color:#888">'+escapeHtml(u.role||'')+'</div></div></div>';
+        }
+      });
+      c.innerHTML = h || '<p style="color:#999;text-align:center;padding:10px">No other users.</p>';
+    }
+  } catch(e) {
+    c.innerHTML = '<p style="color:#c1121f;text-align:center;padding:10px">Failed to load contacts.</p>';
+  }
+}
+
+function selectChatUser(u){
+  currentChatUser = u;
+  document.getElementById('chatHeader').textContent = 'Chat with ' + u;
+  document.getElementById('messagesArea').innerHTML = '<p style="color:#999;text-align:center;padding:20px">Loading…</p>';
+  loadChatMessages();
+  if(chatPollInterval) clearInterval(chatPollInterval);
+  chatPollInterval = setInterval(loadChatMessages, 5000);
+}
+
+async function loadChatMessages(){
+  if(!currentChatUser) return;
+  try {
+    var r = await api({ action: 'getChatMessages', school: getActiveSchool(), user1: authSession.username, user2: currentChatUser });
+    if(r && r.success && r.data && r.data.messages) {
+      var msgs = r.data.messages;
+      var area = document.getElementById('messagesArea');
+      if(msgs.length === 0) { area.innerHTML = '<p style="color:#999;text-align:center;padding:20px">No messages yet. Say hi!</p>'; return; }
+      var h = '';
+      msgs.forEach(function(m){
+        var sent = m.from === authSession.username;
+        h += '<div class="message '+(sent?'sent':'received')+'">'+escapeHtml(m.message)+'</div>';
+      });
+      area.innerHTML = h;
+      area.scrollTop = area.scrollHeight;
+    }
+  } catch(e) {}
+}
+
+async function sendMessage(){
+  var input = document.getElementById('chatInput');
+  var msg = input.value.trim();
+  if(!msg || !currentChatUser) return;
+  input.value = '';
+  document.getElementById('messagesArea').innerHTML += '<div class="message sent" style="opacity:0.7">'+escapeHtml(msg)+'</div>';
+  try {
+    await api({
+      action: 'saveChatMessage',
+      school: getActiveSchool(),
+      from: authSession.username,
+      to: currentChatUser,
+      message: msg,
+      time: getCurrentTime()
+    });
+    loadChatMessages();
+  } catch(e) { showToast('Failed to send message', 'error'); }
+}
+
+/* ============ PROFILE ============ */
+async function saveProfile(){
+  var updates = {
+    phone: document.getElementById('pfPhone').value,
+    email: document.getElementById('pfEmail').value,
+    qualifications: document.getElementById('pfQuals').value
+  };
+  try{
+    var r = await api({action:'updateTeacherProfile', sheetId: ACCOUNTS_SHEET_ID, school: getActiveSchool(), username: authSession.username, updates: JSON.stringify(updates)});
+    if(r.success || r.data){ showToast('✅ Profile updated', 'success'); }
+    else { localStorage.setItem('teacherProfile_'+authSession.username, JSON.stringify(updates)); showToast('✅ Saved locally', 'success'); }
+  } catch(e){ showToast('❌ ' + e.message, 'error'); }
+}
+
+function appLogout(){
+  if(!confirm('Log out?')) return;
+  stopQRScanner();
+  if(chatPollInterval) clearInterval(chatPollInterval);
+  sessionStorage.removeItem('authSession');
+  window.location.href = 'index.html';
+}
+
+window.addEventListener('beforeunload', function(){
+  stopQRScanner();
+  if(chatPollInterval) clearInterval(chatPollInterval);
+});
+
+document.addEventListener('DOMContentLoaded', initTeacher);
+
+</script>
+</body>
+</html>
