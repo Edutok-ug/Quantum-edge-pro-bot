@@ -3371,7 +3371,7 @@ function balHtml(b){
 function normStudent(s, cls){
   var o = Object.assign({}, s);
   o.studentId = String(s.studentId||s['Student ID']||s.id||'').trim();
-  o.studentName = String(s.studentName||s['Name']||s['Student Name']||s.name||s.fullName||'').trim();
+  o.studentName = String(s.studentName||s['Name']||s['Student Name']||s['StudentName']||s.name||s.fullName||'').trim();
   o['class'] = s['class']||s.className||s['Class']||cls;
   o.sex = s.sex||s['Sex']||''; o.stream = s.stream||s['Stream']||''; o.residence = s.residence||s['Residence']||'';
   o.parentName = s.parentName||s['Parent Name']||s['Parent']||'';
