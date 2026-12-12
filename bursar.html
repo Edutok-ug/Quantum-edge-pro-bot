@@ -47,6 +47,16 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-g
 .nav-user .user-info{font-size:11px;line-height:1.2}
 .nav-user .user-info .user-name{font-weight:600}
 .nav-user .user-info .user-role{font-size:9px;color:var(--text-3)}
+.brand-back-link{display:none}
+@media(min-width:901px){.brand-back-link{display:inline-flex}}
+.school-banner{display:flex;align-items:center;gap:16px;background:var(--surface-3);padding:14px;border-radius:var(--radius-md);margin-bottom:16px;border:1px solid var(--primary);flex-wrap:wrap}
+.school-banner-badge{width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid var(--primary);background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.school-banner-badge img{width:100%;height:100%;object-fit:contain;display:none}
+.school-banner-badge span{font-size:30px}
+.school-banner-details{flex:1;min-width:0}
+.school-banner-name{font-size:18px;font-weight:700;color:var(--primary)}
+.school-banner-motto{font-style:italic;color:var(--text-2);font-size:13px}
+.school-banner-meta{font-size:12px;color:var(--text-3);margin-top:3px}
 
 /* ============ MOBILE BOTTOM NAV ============ */
 .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:6px 0;z-index:900;box-shadow:0 -4px 15px rgba(0,0,0,.08)}
@@ -344,9 +354,10 @@ table.data-table .badge{display:inline-block;padding:3px 9px;border-radius:12px;
 </div>
 
 <nav class="navbar">
-  <a href="bursar.html" class="navbar-brand"><span style="font-size:26px">💰</span><span class="brand-text">EduTrack Bursar</span></a>
+  <a href="bursar.html" class="navbar-brand"><span style="font-size:26px">📚</span><span class="brand-text">EduTrack Pro — Finance</span></a>
   <button class="navbar-toggle" onclick="toggleMobileMenu()" aria-label="Menu"><i class="fas fa-bars"></i></button>
   <div class="navbar-menu" id="navbarMenu">
+    <button class="nav-link brand-back-link" id="adminDashboardLink" onclick="window.location.href='admin.html'"><i class="fas fa-tachometer-alt"></i> Admin</button>
     <button class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</button>
     <button class="nav-link" data-tab="students" onclick="switchTab('students')"><i class="fas fa-user-graduate"></i> Students</button>
     <button class="nav-link" data-tab="scan" onclick="switchTab('scan')"><i class="fas fa-qrcode"></i> Scan ID</button>
@@ -393,8 +404,19 @@ table.data-table .badge{display:inline-block;padding:3px 9px;border-radius:12px;
 
   <!-- ==================== DASHBOARD ==================== -->
   <div id="tabDashboard" class="form-section active">
-    <h2 class="section-title"><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Bursar Dashboard</h2>
+    <h2 class="section-title"><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Finance Dashboard</h2>
     <p class="section-desc" id="dashSubtitle">Real-time financial overview.</p>
+    <div class="school-banner">
+      <div class="school-banner-badge">
+        <img id="dashSchoolBadge" src="" alt="" />
+        <span id="dashSchoolBadgePlaceholder">🏫</span>
+      </div>
+      <div class="school-banner-details">
+        <div class="school-banner-name" id="dashSchoolName">Loading school…</div>
+        <div class="school-banner-motto" id="dashSchoolMotto">EduTrack Pro</div>
+        <div class="school-banner-meta" id="dashSchoolMeta">Term: — | Year: —</div>
+      </div>
+    </div>
 
     <div class="date-filters" id="dateFilters">
       <button data-range="today" class="active" onclick="setDateRange('today')">Today</button>
@@ -1674,6 +1696,7 @@ async function refreshDashboard(){
   var from = document.getElementById('dashFrom').value || r.from;
   var to = document.getElementById('dashTo').value || r.to;
   document.getElementById('dashSubtitle').textContent = 'Period: '+from+' to '+to;
+  updateDashboardBranding();
 
   showLoading(true);
   try{
@@ -3263,6 +3286,9 @@ document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('navUserName').textContent = authSession.name || authSession.username;
   document.getElementById('navUserAvatar').textContent = (authSession.name||'B').charAt(0).toUpperCase();
   document.getElementById('navUserRole').textContent = (authSession.role||'bursar').charAt(0).toUpperCase()+(authSession.role||'bursar').slice(1);
+  if(['admin','superadmin','headteacher','deputy'].indexOf(authSession.role)!==-1){
+    document.getElementById('adminDashboardLink').style.display = 'inline-flex';
+  }
 
   // Hide tab-restricted elements if role cannot edit
   if(!canEditFinance()){
@@ -3278,7 +3304,7 @@ document.addEventListener('DOMContentLoaded', function(){
   loadFinanceSettings();
 
   // Dashboard boot
-  refreshDashboard();
+  syncBranding().then(function(){ refreshDashboard(); }).catch(function(){ refreshDashboard(); });
 
   // QR library for receipts
   window.addEventListener('click', function(e){
@@ -3426,6 +3452,31 @@ async function refreshRecords(){
 }
 
 /* ---------- branding shared with the admin page ---------- */
+async function updateDashboardBranding(){
+  var s = getSettings();
+  document.getElementById('dashSchoolName').textContent = s.schoolName || getActiveSchool() || 'School';
+  document.getElementById('dashSchoolMotto').textContent = s.schoolMotto || 'EduTrack Pro';
+  document.getElementById('dashSchoolMeta').textContent =
+    'Term: ' + (s.currentTerm || '—') + ' | Year: ' + (s.currentYear || '—');
+
+  var badge = document.getElementById('dashSchoolBadge');
+  var placeholder = document.getElementById('dashSchoolBadgePlaceholder');
+  if(s.schoolBadgeUrl){
+    try{
+      var badgeUrl = await toDataUrl(s.schoolBadgeUrl);
+      if(badgeUrl){
+        badge.src = badgeUrl;
+        badge.style.display = 'block';
+        placeholder.style.display = 'none';
+        return;
+      }
+    }catch(e){}
+  }
+  badge.removeAttribute('src');
+  badge.style.display = 'none';
+  placeholder.style.display = 'block';
+}
+
 function getSettings(){
   var school = getActiveSchool(), a = {}, f = {};
   try{ a = JSON.parse(localStorage.getItem('schoolSettings_'+school)||'{}'); }catch(e){}
